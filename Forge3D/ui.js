@@ -119,8 +119,8 @@ function orb(x,y,r,s,img,fn,lit=false,c=ivory){
 function pickHero(){
  rect(0,0,1632,183,stepGradient(0,183,['#130d17d1','#130d1700']))
  rect(0,575,1632,350,stepGradient(575,925,['#130d1700','#150d16f7']))
- txt('ĐÔNG LOAN',816,66,65,ivory,'center',900,true,7)
- filigree(816,116,172)
+ txt('DONGLOAN',816,53,65,ivory,'center',900,true,7)
+ txt('BLOOD OF DRAGONS',816,112,31,yellow,'center',900,true,5)
  txt('CHỌN CHỦ TƯỚNG',816,151,25,white,'center',700,false,5)
  for(let i of [0,1]){
   let x=i?1091:541

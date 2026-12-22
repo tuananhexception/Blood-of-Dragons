@@ -1,4 +1,4 @@
-# Lạc Hồng Tướng · Generals of Lac Hong
+# Dongloan: Blood of Dragons · Lạc Hồng Tướng
 
 A Vietnamese-inspired 3D action RPG with sprite-stacked weapons, mounted combat and ten battlefields. Open [index.html](index.html) in a modern browser. Rebuild with `cd Forge3D && python pack.py`.
 

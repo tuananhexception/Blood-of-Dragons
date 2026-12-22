@@ -1,4 +1,4 @@
-# Lạc Hồng · Đông Loan 3D
+# Dongloan: Blood of Dragons · Lạc Hồng Tướng
 
 Game hành động một người cho trình duyệt hỗ trợ WebGL 2 và DecompressionStream. Đông Loan, Đông Lan Loạn cùng các tướng địch là bối cảnh hư cấu lấy cảm hứng từ thời Tống. File index.html chứa cả game, hình và âm thanh tổng hợp. Mở bằng trình duyệt hiện đại có bật tăng tốc đồ họa. Chơi ngang để dùng hai ngón cái. Nếu đang cầm dọc, khung chơi tự quay ngang. Nếu điện thoại mở HTML dưới dạng văn bản thì cần mở qua trình duyệt hoặc máy chủ web tĩnh. Đây là game web.
 
