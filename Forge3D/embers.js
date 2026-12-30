@@ -6,6 +6,7 @@ function traceMotion(a){
  if(!n||n==='dash'||n==='jump'||a.hurt>0||n==='shot'||a.r==='bow'||a.r==='hero'&&a.weapon===2)return
  const [dur,hit]=moves[n]
  let t=a.t,active=t>=hit*.56&&t<min(dur*.83,hit+.14)
+ if(cuts[n])active=cuts[n].times.some(q=>t>=q-.115&&t<=q+.127)
  if(forms[n])active=forms[n].hits.some(([q])=>t>=q-.154&&t<=q+.11)
  if(['sweep','storm','fireSpin','wheel','counter','flurry','swing'].includes(n))active=t>.05&&t<dur*.84
  if(n==='sweep')active=t>.125&&t<1.58
@@ -33,7 +34,8 @@ function wakeTrail(a){
     let tangent=normal3(cross3(drift,axis))
     let basis=hypot(...tangent)<.5?along3(axis):[normal3(cross3(axis,tangent)),normal3(axis),tangent]
     let width=(muted?.89:1.56)*(lightMode?1.3:1)
-    part(y.hot?'flare':'wake',mix3(start,tip,.5),basis,width,3.5,a.r==='lord'?-.6:a.weapon===3?-.91:0,1.12,
+    const binding=a===hero&&!forms[a.act]?activeCharm():null
+    part(binding||y.hot?'flare':'wake',mix3(start,tip,.5),basis,width,3.5,binding?.hue??(a.r==='lord'?-.6:forms[a.act]?rageHue(a.act):a.weapon===3?-.91:0),1.12,
      (muted?.052:.115)*fade**1.5*min(1,speed/2.8),hypot(...axis)/(20*width),2)
    }
   }
@@ -64,6 +66,15 @@ function volumeEffect(e){
  let q=project(x,y,z)
  if(q.depth<20||q.depth>890||q.x< -q.k*250||q.x>1632+q.k*250)return
  let dir=e.face??e.dir??0
+ if(e.art)artBurst(e,v)
+ if(e.curse){
+  let h=sin(PI*Math.sqrt(v)),r=e.curse
+  for(let i=0;i<7;i++){
+   const angle=i*T/7+region,dist=r*(.29+.39*(i%2)),pos=[x+dist*cos(angle),y+dist*sin(angle),-2]
+   part('fang',pos,handle(-angle,.19,0),h*r/55,0,region%3*-.64,1.23)
+   lightRay(plus3(pos,[0,0,33*h]),[0,0,1],3,103*h,-.63,1)
+  }
+ }
  if(n==='heal'){
   for(let j=0;j<18;j++){
    let w=j*2.4+v*5,u=(j*.27+v)%1
@@ -111,11 +122,21 @@ function volumeEffect(e){
  // Directional sword, spear and spin moves are drawn from the actual sampled grip in wakeTrail.
 }
 function ambiance(select){
+ for(const o of omens){
+  const t=1-o.t/o.life
+  for(let j=0;j<5;j++){
+   let theta=j*T/5+now*(1+t),p=[o.x+o.r*cos(theta),o.y+o.r*sin(theta),1]
+   part('fang',p,handle(theta,0),.11+t*.18,0,-.42,1.27)
+  }
+ }
  for(let f of fires){
   let p=project(f.x,f.y,14)
   if(p.depth<33||p.depth>(lightMode?484:825)||p.x< -90||p.x>1722||p.depth<cam.dist*.64&&abs(p.x-816)<453)continue
   let t=now+abs(f.x)*.117
-  if(f.n==='leaf-storm'){
+  if(f.n==='torch'){
+   part('sconce',[f.x,f.y,0],unitAxes,1,0)
+   blaze(f.x,f.y,f.s,t,33)
+  }else if(f.n==='leaf-storm'){
    for(let j=0;j<18;j++){
     let a=t*1.45+j*2.4
     part('leaf',[f.x+cos(a)*23,f.y+sin(a)*23,1+(j*15+t*29)%93],handle(a,t+j,a),.74,4)
@@ -133,6 +154,7 @@ function ambiance(select){
   if(i%7===0)lightRay(at,[1,.36,.12*cos(t)],.61,30,0,.138)
  }
  if(select)return
+ climate();looseLeaves();spiritFX();gateLights()
  for(let p of particles){
   let t=p.t/p.life,pos=[p.x,p.y,p.z]
   if(p.dust)part('dust',pos,handle(p.x*.133,t*.43),.42+t*.96,3,0,1,(1-t)*.072,1,1)
@@ -149,7 +171,14 @@ function ambiance(select){
   part('arrow',pos,along3(d),2,4)
   lightRay(plus3(pos,d,-18),d,2.88,36,0,.93)
  }
- for(let p of loot)part('potion',[p.x,p.y,7+sin(now*4)*2],handle(now*1.6,0),1.39,4)
+ for(let p of loot){
+  if(p.item===undefined)part('potion',[p.x,p.y,7+sin(now*4)*2],handle(now*1.6,0),1.39,4)
+  else{
+   part('cache',[p.x,p.y,1],handle(-yaw,0),.89,0)
+   halo([p.x,p.y,1],14+sin(now*4),1.1,0,.6)
+   lightRay([p.x,p.y,22+sin(now*4)*2],[0,0,1],1.61,16,0,.73)
+  }
+ }
  for(let e of fx)volumeEffect(e)
  for(let m of mobs)if(m.burn>0)blaze(m.x,m.y,.76,clock+3,m.z+5)
  if(hero.guard){
@@ -159,6 +188,70 @@ function ambiance(select){
    let t=j*T/32+now*.6
    let q=plus3(plus3(c,side,cos(t)*17),[0,0,sin(t)*19])
    lightRay(q,plus3(mult3(side,-sin(t)),[0,0,cos(t)]),1.45,5,2.82,.63)
+  }
+ }
+}
+
+const rageHue=n=>forms[n]?.hue??({pursuit:2.95,quake:-.14,volley:1.92,sweep:1.28,storm:-.64,fists:.37,cavalry:0})[n]??0
+function weaponGlow(a,hold,sz,lord){
+ const hue=lord?-.61-region%3*.51:rageHue(a.act),t=lord?now:a.t
+ const power=lord?(a.act?.73:.26):min(1,t*9,(forms[a.act].duration-t)*6)
+ if(lord){
+  for(let s of [-1,1])for(let i=0;i<5;i++){
+   let angle=a.d+s*(2.03+.14*i),p=[a.x+cos(angle)*(18+i*5),a.y+sin(angle)*(18+i*5),38+i*7+4*sin(t*4+i)]
+   lightRay(p,[cos(angle),sin(angle),1],3,25,hue,.84)
+  }
+ }
+ for(const {hand,basis,wp} of hold){
+  if(!wp&&a.weapon!==5)continue
+  const length=sz*(weaponLengths[wp]||14),axis=basis[1],width=lord?3.7:2.8
+  const at=plus3(hand,axis,length*.61),tip=plus3(hand,axis,length)
+  part('flare',at,basis,width,3.5,hue,1.24,power*.095,length/(20*width),2)
+  for(let j=0;j<(lightMode?6:12);j++){
+   const w=j*2.4+t*7,u=(t*1.75+j*.381)%1,v=local3(basis,[cos(w),0,sin(w)])
+   let p=plus3(plus3(hand,axis,length*u),v,2+u*5)
+   lightRay(p,axis,1.65,8+11*u,hue,power)
+   if(j%3===0)lightRay(tip,v,1.82,16+12*sin(t*21+j),hue,power)
+  }
+ }
+}
+
+// One expanding motif per impact. Positions are frozen at impact even if the rider moves away.
+function artBurst(e,u){
+ const c=[e.x,e.y,e.z+3],hue=rageHue(e.art),fade=1-u,r=14+70*(1-fade*fade)
+ const axis=handle(PI/2-e.angle,0),forward=axis[1]
+ if(e.art==='iaido'||e.art==='phantom'){
+  for(let j=-1;j<=1;j+=2){
+   let d=local3(axis,normal3([1,.21,j*(e.art==='iaido'?.43:.96)]))
+   let center=plus3(plus3(c,forward,33+u*22),[0,0,24])
+   part('flare',center,along3(d),2.46,3.5,hue,.92,.107*fade,2.84,2)
+   for(let s of [-1,1])lightRay(plus3(center,d,s*r),d,2.7,43,hue,fade)
+  }
+  return
+ }
+ if(e.art==='tidal'){
+  for(let j=0;j<3;j++){
+   const angle=j*T/3+u*2.5
+   part('moonWave',plus3(c,[sin(angle)*r,cos(angle)*r,11+u*18]),handle(angle,0,.19),.72,6,0,1.18,.81*fade,1,1)
+  }
+  return
+ }
+ if(e.art==='eclipsePike'){
+  for(let j=0;j<10;j++){
+   let angle=T*j/10+u*3,offset=[28*cos(angle),r,27+24*sin(angle)]
+   lightRay(plus3(c,local3(axis,offset)),forward,2.8,61,hue,fade)
+  }
+  return
+ }
+ for(let j=0;j<8;j++){
+  let a=j*T/8+u*.83,p=plus3(c,[cos(a),sin(a),0],r)
+  if(e.art==='lotusDance'){
+   part('petal',plus3(p,[0,0,7+u*26]),handle(a,.23+u,j+u*4),.62*fade,1,-.21,1.29)
+  }else if(e.art==='inferno')blaze(p[0],p[1],.84*fade,now+j,p[2])
+  else{
+   let at=plus3(p,[0,0,59*fade])
+   part('comet',at,handle(a,-1.55),.84*fade,5,.15,1.36)
+   lightRay(at,[0,0,1],2.74,95,hue,fade)
   }
  }
 }

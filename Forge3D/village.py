@@ -9,6 +9,7 @@ def roof(w,d,z,c):
    h=z+round(5*u**8+4*u**16*r**2+(1-r)**1.5*d*.7)-int(x%4==1)
    if abs(x)>w-3 and r<.62:continue
    box(x,y,h-3,1,1,4,c[x%4] if abs(y)%6 else c[1])
+   if y%6==0:box(x,y,h-.4,1,.8,.8,c[0])
    if abs(y)==d:
     box(x,y,h-3,1,1,1,gold);box(x,y,h-1,1,1,1,c[3])
  h=z+round(.7*d)
@@ -28,7 +29,7 @@ def lantern(x,y,z):
  box(x,y,z-12,2,2,5,red)
 tile=['b64023','973222','cc5029','e76832']
 for typ in ['gate','hall','hut']:
- new(165,65,102)
+ new(165,65,102,1.5)
  w=69 if typ=='hall' else 55
  if typ!='gate':
   box(0,0,0,2*w,35,6,stone);box(0,0,5,2*w,36,2,'c1ac88')
@@ -47,9 +48,24 @@ for typ in ['gate','hall','hut']:
  box(0,18,32,36,3,11,gold);box(0,20,33,34,1,9,'303142')
  for i in range(-1,2):
   ball(i*10,21,37,3,1,3,gold);box(i*10,22,37,3,1,1,red)
- roof(w+7,23,44,tile)
+ for side in [-1,1]:
+  for j in range(4):
+   x=side*(23+j*9)
+   box(x,15,35,4,6,2,'3c5c59');box(x,16,37,7,6,2,cream)
+   box(x,17,39,9,6,2,wood);box(x,19,39,2,2,2,gold)
+  for x in [27,48]:
+   for h in (11,28):box(side*x,14,h,8,1,1,'ffad39')
+  if typ!='gate':
+   for j in range(3):
+    box(0,18+j*3,0,35+j*3,4,6-2*j,'ceac83' if j%2 else 'af8366')
+   for j in range(4):
+    for k in range(3):ball(side*(4+j*3.4),15.5,10+k*6,.68,.72,.72,gold)
+ roof(w+7,23,44,tile if typ!='hut' else ['243948','2e5664','377573','55968b'])
  if typ=='hall':
-  box(0,0,57,80,20,13,red);roof(48,18,70,tile)
+  box(0,0,57,80,20,13,red)
+  for x in range(-35,36,7):
+   box(x,11,60,5,2,8,'45243b');box(x,12,61,3,1,6,'ffb559');box(x,13,64,5,1,1,wood)
+  roof(48,18,70,tile)
  save(typ)
 new(53,21,32)
 box(0,0,0,53,10,20,'c3a37c')

@@ -11,19 +11,19 @@ for(let [id,s] of Object.entries(threats))moves[id]=[s.wind+s.recover,s.wind]
 const bossMoves={m:'maul',c:'cleaver',p:'piercer',r:'reverse',e:'eclipse',v:'volleyBoss'}
 let arena=false,checkpoint=null
 function enterDuel(){
- let boss=man(0,Y(level)-85,'lord',levels[level][3],PI/2)
- Object.assign(boss,{phase:1,index:0,wait:.68,stagger:0,poise:100})
+ let boss=enlist(man(0,0,'lord',levels[level][3],PI/2),0)
+ Object.assign(boss,{phase:1,index:0,lv:current().lv+2,artCD:2.15,wait:.41,stagger:0,poise:100})
  mobs=[boss];arrows=[];fallen=[];fx=[];loot=[];wave=bossWave();timer=0
- Object.assign(hero,{x:0,y:Y(level)+50,z:0,inv:.45,act:'',d:-PI/2,energy:100,hp:min(hero.maxHP,hero.hp+40),vx:0,vy:0,history:[],guard:false,walking:false})
+ hero.hp=min(hero.maxHP,hero.hp+40);hero.energy=100
  if(!arena)checkpoint={level,kills,streak}
  note(levels[level][1].toUpperCase()+'  •  QUYẾT ĐẤU',1)
- yaw=0;camera.x=0;camera.y=hero.y;sfx(144,56,.58,.14,'sawtooth')
+ sfx(144,56,.58,.14,'sawtooth')
 }
 function windup(b,n){
  cast(b,n,aim(b,hero))
  b.origin={x:b.x,y:b.y};b.target={x:hero.x,y:hero.y}
  b.locked=false
- b.rate=zones[region].rate+(b.phase===3?.2:b.phase===2?.12:0)
+ b.rate=zones[region].rate*1.13+(b.phase===3?.2:b.phase===2?.12:0)
  sfx(threats[n].breaks?132:240,threats[n].breaks?67:440,.34,.09)
 }
 function bossTurn(b){
@@ -37,12 +37,22 @@ function bossTurn(b){
   b.phase=3;b.index=0;b.wait=.49;b.poise=100
   effect('fire-ring',b,1,0,3);note(zones[region].boss.toUpperCase()+'  •  TỬ CHIẾN',.9);sfx(198,43,.65)
  }
+ b.artCD-=dt
  if(!b.act){
+  if(b.artCD<=0&&b.wait<=0&&distance(hero,b)<315&&sightLine(b)){
+   summonArt(b);b.artCD=7.6-region*.27-b.phase*.54;b.wait=1.05;b.walking=false
+   return
+  }
   let d=aim(b,hero),r=distance(b,hero)
   b.wait-=dt;b.d=d;b.walking=false
+  if(!sightLine(b)||r>310){
+   chase(b,b.covered?b.pathDir:d,159+region*6);return
+  }
   let z=zones[region],list=b.phase===3?z.p2+'vrem':b.phase===2?z.p2:z.p1,n=bossMoves[list[b.index%list.length]]
   if(r>117&&n!=='eclipse'&&n!=='volleyBoss')n=region>=4&&r>174?'eclipse':'piercer'
-  if(r>305)n='piercer'
+  if(hero.guard&&r<90&&b.index%2===1)n='maul'
+  if(hero.act&&hero.t>moves[hero.act][1]&&r<79&&b.phase>1&&b.index%3===0)n='reverse'
+  if(hero.energy<24&&r>99&&r<168)n='piercer'
   if(b.wait<=0&&(n==='eclipse'||r<threats[n].reach-13)){
    b.index++;windup(b,n);return
   }
@@ -55,8 +65,8 @@ function bossTurn(b){
  let s=threats[b.act]
  b.t+=dt*b.rate
  let u=b.t/s.wind
- if(u<.5){b.d=aim(b,hero);b.target={x:hero.x,y:hero.y}}
- if(!b.locked&&u>=.5){b.locked=true;sfx(s.breaks?420:690,113,.16,.069)}
+ if(u<.59){b.d=aim(b,hero);b.target={x:hero.x,y:hero.y}}
+ if(!b.locked&&u>=.59){b.locked=true;sfx(s.breaks?420:690,113,.16,.069)}
  if(s.shape==='lane'&&u>.83&&u<=1){
   let f=clamp((u-.83)/.17,0,1)
   b.x=b.origin.x+cos(b.d)*f*136;b.y=b.origin.y+sin(b.d)*f*136
@@ -88,16 +98,16 @@ function bossImpact(b,s){
  else if(s.shape==='lane')artFx({...b.origin,d:b.d,z:0},'thrust',176)
  else artFx(b,'sword-slash',92)
  shake=s.breaks?4:2.2;sfx(128,32,.27,.13,'sawtooth')
- if(!inDanger(b,s,hero))return
+ if(!inDanger(b,s,hero)||blocked(b,hero))return
  if(hero.inv>0){
   if(hero.act==='dash'){hero.rage=min(100,hero.rage+14);effect('parry',hero,.5,0,2.6);note('NÉ CHUẨN',.44)}
   return
  }
  let d=aim(b,hero)
  if(!s.breaks&&hero.guard&&hero.parry>0){
-  staggerBoss(b,1.25);hero.rage=min(100,hero.rage+23);cast(hero,'counter',d+PI);hero.inv=.49;hitStop=.09;return
+  staggerBoss(b,.85);hero.rage=min(100,hero.rage+23);cast(hero,'counter',d+PI);hero.inv=.49;hitStop=.09;return
  }
- let power=round(s.power*(.6+region*.103))+(b.phase===3?17:b.phase===2?9:0)
+ let power=round(s.power*(1.05+region*.162))+(b.phase===3?17:b.phase===2?9:0)
  if(hero.guard&&!s.breaks&&hero.energy>=41){
   charge(hero,41);hero.hp=max(0,hero.hp-6);push(hero,d,165);effect('parry',hero,.69,0,2.1,17);hero.inv=.25
   note('ĐỠ ĐÒN   −6',.39);return

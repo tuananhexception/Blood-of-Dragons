@@ -1,0 +1,1628 @@
+{
+ "schema": "sound-effects/1",
+ "title": "Đông Loan • Binh khí và linh thú",
+ "sounds": [
+  {
+   "id": "slash",
+   "category": "foley",
+   "notes": "Fast draw, thin singing edge",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.208,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.07487999999999999,
+       1,
+       "cos"
+      ],
+      [
+       0.208,
+       0
+      ]
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        410,
+        "exp"
+       ],
+       [
+        0.07487999999999999,
+        3650,
+        "exp"
+       ],
+       [
+        0.208,
+        410
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.013,
+     "length": 0.19,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.0627,
+       1,
+       "cos"
+      ],
+      [
+       0.19,
+       0
+      ]
+     ],
+     "gain_db": -4,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        140,
+        "exp"
+       ],
+       [
+        0.0627,
+        776,
+        "exp"
+       ],
+       [
+        0.19,
+        140
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.045,
+     "length": 0.18,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.002,
+       1,
+       "db"
+      ],
+      [
+       0.18,
+       0
+      ]
+     ],
+     "gain_db": -28,
+     "pitch": [
+      [
+       0,
+       1560
+      ],
+      [
+       0.16,
+       810
+      ]
+     ]
+    }
+   ],
+   "trim_db": -3,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "swing",
+   "category": "foley",
+   "notes": "Heavy head displacing air",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.34,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.1292,
+       1,
+       "cos"
+      ],
+      [
+       0.34,
+       0
+      ]
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        87,
+        "exp"
+       ],
+       [
+        0.1292,
+        688,
+        "exp"
+       ],
+       [
+        0.34,
+        87
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.03,
+     "length": 0.23,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.138,
+       1,
+       "cos"
+      ],
+      [
+       0.23,
+       0
+      ]
+     ],
+     "gain_db": -9,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        341,
+        "exp"
+       ],
+       [
+        0.138,
+        1720,
+        "exp"
+       ],
+       [
+        0.23,
+        341
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.092,
+     "length": 0.2,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.2,
+       0
+      ]
+     ],
+     "gain_db": -15,
+     "pitch": [
+      [
+       0,
+       168,
+       "exp"
+      ],
+      [
+       0.08,
+       62
+      ]
+     ]
+    }
+   ],
+   "trim_db": -2,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "pierce",
+   "category": "foley",
+   "notes": "Forward lunge",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.165,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.07425000000000001,
+       1,
+       "cos"
+      ],
+      [
+       0.165,
+       0
+      ]
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        780,
+        "exp"
+       ],
+       [
+        0.07425000000000001,
+        4910,
+        "exp"
+       ],
+       [
+        0.165,
+        780
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.012,
+     "length": 0.16,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.096,
+       1,
+       "cos"
+      ],
+      [
+       0.16,
+       0
+      ]
+     ],
+     "gain_db": -3,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        231,
+        "exp"
+       ],
+       [
+        0.096,
+        1103,
+        "exp"
+       ],
+       [
+        0.16,
+        231
+       ]
+      ],
+      "q": 1.5
+     }
+    }
+   ],
+   "trim_db": -4,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "hit",
+   "category": "impact",
+   "notes": "Iron on lamellar armour",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.008,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.008,
+       0
+      ]
+     ],
+     "gain_db": -7,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2500.0,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.108,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.002,
+       1,
+       "db"
+      ],
+      [
+       0.108,
+       0
+      ]
+     ],
+     "gain_db": -4,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 610,
+      "q": 1.0
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.004,
+     "length": 0.16,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.16,
+       0
+      ]
+     ],
+     "gain_db": -3,
+     "pitch": [
+      [
+       0,
+       215,
+       "exp"
+      ],
+      [
+       0.08,
+       70
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 69,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.003,
+     "length": 0.28,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.196,
+       1,
+       "cos"
+      ],
+      [
+       0.28,
+       0
+      ]
+     ],
+     "gain_db": -13,
+     "pitch": 913
+    }
+   ],
+   "trim_db": -2,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "crush",
+   "category": "impact",
+   "notes": "Hammer into stone",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.002,
+     "length": 0.36,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.36,
+       0
+      ]
+     ],
+     "pitch": [
+      [
+       0,
+       174,
+       "exp"
+      ],
+      [
+       0.08,
+       47
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "brown"
+     },
+     "start": 0.0,
+     "length": 0.42,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.01,
+       1,
+       "db"
+      ],
+      [
+       0.42,
+       0
+      ]
+     ],
+     "gain_db": -2,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 624,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.003,
+     "length": 0.023,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.023,
+       0
+      ]
+     ],
+     "gain_db": -4,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 1450,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 32,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.01,
+     "length": 0.32,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.22399999999999998,
+       1,
+       "cos"
+      ],
+      [
+       0.32,
+       0
+      ]
+     ],
+     "gain_db": -7,
+     "pitch": 294
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.055,
+     "length": 0.21,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.002,
+       1,
+       "db"
+      ],
+      [
+       0.21,
+       0
+      ]
+     ],
+     "gain_db": -14,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 2100,
+      "q": 1.0
+     }
+    }
+   ],
+   "trim_db": 0,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "block",
+   "category": "impact",
+   "notes": "Blade catch",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.008,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.008,
+       0
+      ]
+     ],
+     "gain_db": -6,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2500.0,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 141,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.002,
+     "length": 0.49,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.34299999999999997,
+       1,
+       "cos"
+      ],
+      [
+       0.49,
+       0
+      ]
+     ],
+     "gain_db": -3,
+     "pitch": 1175
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 43,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.006,
+     "length": 0.25,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.175,
+       1,
+       "cos"
+      ],
+      [
+       0.25,
+       0
+      ]
+     ],
+     "gain_db": -6,
+     "pitch": 415
+    }
+   ],
+   "trim_db": -4,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "bolt",
+   "category": "foley",
+   "notes": "Crossbow latch and string",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.008,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.008,
+       0
+      ]
+     ],
+     "gain_db": -9,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 2500.0,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 26,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.0,
+     "length": 0.13,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.091,
+       1,
+       "cos"
+      ],
+      [
+       0.13,
+       0
+      ]
+     ],
+     "pitch": 705
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "triangle"
+     },
+     "start": 0.008,
+     "length": 0.098,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.002,
+       1,
+       "db"
+      ],
+      [
+       0.098,
+       0
+      ]
+     ],
+     "gain_db": -7,
+     "pitch": [
+      [
+       0,
+       530
+      ],
+      [
+       0.09,
+       136
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.01,
+     "length": 0.2,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.12,
+       1,
+       "cos"
+      ],
+      [
+       0.2,
+       0
+      ]
+     ],
+     "gain_db": -4,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        480,
+        "exp"
+       ],
+       [
+        0.12,
+        2610,
+        "exp"
+       ],
+       [
+        0.2,
+        480
+       ]
+      ],
+      "q": 1.5
+     }
+    }
+   ],
+   "trim_db": -3,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "hoof",
+   "category": "foley",
+   "notes": "Hollow hoof, iron shoe then grit",
+   "layers": [
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.0,
+     "length": 0.095,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.095,
+       0
+      ]
+     ],
+     "gain_db": -3,
+     "pitch": [
+      [
+       0,
+       176,
+       "exp"
+      ],
+      [
+       0.08,
+       72
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 12,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.001,
+     "length": 0.111,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.07769999999999999,
+       1,
+       "cos"
+      ],
+      [
+       0.111,
+       0
+      ]
+     ],
+     "gain_db": -6,
+     "pitch": 344
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 16,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.009,
+     "length": 0.09,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.063,
+       1,
+       "cos"
+      ],
+      [
+       0.09,
+       0
+      ]
+     ],
+     "gain_db": -13,
+     "pitch": 826
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.003,
+     "length": 0.109,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.002,
+       1,
+       "db"
+      ],
+      [
+       0.109,
+       0
+      ]
+     ],
+     "gain_db": -10,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1530,
+      "q": 1.0
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "white"
+     },
+     "start": 0.0,
+     "length": 0.008,
+     "env": [
+      [
+       0,
+       1,
+       "db"
+      ],
+      [
+       0.008,
+       0
+      ]
+     ],
+     "gain_db": -13,
+     "filter": {
+      "type": "highpass",
+      "cutoff": 1750,
+      "q": 0.7071
+     }
+    }
+   ],
+   "trim_db": -8,
+   "variants": 5,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "stride",
+   "category": "foley",
+   "notes": "Leather boot scuff",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.108,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.002,
+       1,
+       "db"
+      ],
+      [
+       0.108,
+       0
+      ]
+     ],
+     "gain_db": -4,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": 1150,
+      "q": 1.0
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "brown"
+     },
+     "start": 0.003,
+     "length": 0.099,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.01,
+       1,
+       "db"
+      ],
+      [
+       0.099,
+       0
+      ]
+     ],
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 413,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.003,
+     "length": 0.108,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.003,
+       1,
+       "db"
+      ],
+      [
+       0.108,
+       0
+      ]
+     ],
+     "gain_db": -7,
+     "pitch": [
+      [
+       0,
+       126,
+       "exp"
+      ],
+      [
+       0.08,
+       61
+      ]
+     ]
+    }
+   ],
+   "trim_db": -13,
+   "variants": 3,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "gale",
+   "category": "magic",
+   "notes": "Blade of wind passing by",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 0.51,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.1632,
+       1,
+       "cos"
+      ],
+      [
+       0.51,
+       0
+      ]
+     ],
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        220,
+        "exp"
+       ],
+       [
+        0.1632,
+        2480,
+        "exp"
+       ],
+       [
+        0.51,
+        220
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "osc",
+      "wave": "sine"
+     },
+     "start": 0.017,
+     "length": 0.39,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.11309999999999999,
+       1,
+       "cos"
+      ],
+      [
+       0.39,
+       0
+      ]
+     ],
+     "gain_db": -21,
+     "pitch": [
+      [
+       0,
+       987
+      ],
+      [
+       0.11,
+       1318
+      ],
+      [
+       0.38,
+       440
+      ]
+     ]
+    }
+   ],
+   "trim_db": -5,
+   "variants": 2,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "charm",
+   "category": "magic",
+   "notes": "D A E, a talisman binds",
+   "layers": [
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 124,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.0,
+     "length": 0.53,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.371,
+       1,
+       "cos"
+      ],
+      [
+       0.53,
+       0
+      ]
+     ],
+     "gain_db": -4,
+     "pitch": 587
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 124,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.062,
+     "length": 0.53,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.371,
+       1,
+       "cos"
+      ],
+      [
+       0.53,
+       0
+      ]
+     ],
+     "gain_db": -6,
+     "pitch": 880
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 124,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.124,
+     "length": 0.53,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.371,
+       1,
+       "cos"
+      ],
+      [
+       0.53,
+       0
+      ]
+     ],
+     "gain_db": -8,
+     "pitch": 1318
+    }
+   ],
+   "trim_db": -4,
+   "variants": 2,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  },
+  {
+   "id": "dragon",
+   "category": "magic",
+   "notes": "Rising roar, bronze bell and wind trail",
+   "layers": [
+    {
+     "source": {
+      "type": "noise",
+      "color": "brown"
+     },
+     "start": 0.0,
+     "length": 1.31,
+     "env": [
+      [
+       0,
+       0
+      ],
+      [
+       0.01,
+       1,
+       "db"
+      ],
+      [
+       1.31,
+       0
+      ]
+     ],
+     "gain_db": -3,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 440,
+      "q": 0.7071
+     }
+    },
+    {
+     "source": {
+      "type": "noise",
+      "color": "pink"
+     },
+     "start": 0.0,
+     "length": 1.25,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.3375,
+       1,
+       "cos"
+      ],
+      [
+       1.25,
+       0
+      ]
+     ],
+     "gain_db": -3,
+     "filter": {
+      "type": "bandpass",
+      "cutoff": [
+       [
+        0,
+        109,
+        "exp"
+       ],
+       [
+        0.3375,
+        1740,
+        "exp"
+       ],
+       [
+        1.25,
+        109
+       ]
+      ],
+      "q": 1.5
+     }
+    },
+    {
+     "source": {
+      "type": "fm",
+      "ratio": 1.48,
+      "index": 3.6
+     },
+     "start": 0.014,
+     "length": 1.04,
+     "env": [
+      [
+       0,
+       0,
+       "cos"
+      ],
+      [
+       0.1976,
+       1,
+       "cos"
+      ],
+      [
+       1.04,
+       0
+      ]
+     ],
+     "gain_db": -8,
+     "filter": {
+      "type": "lowpass",
+      "cutoff": 1720,
+      "q": 0.7071
+     },
+     "pitch": [
+      [
+       0,
+       84
+      ],
+      [
+       0.13,
+       163
+      ],
+      [
+       0.42,
+       104
+      ],
+      [
+       1,
+       53
+      ]
+     ]
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 219,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.028,
+     "length": 1.32,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.9239999999999999,
+       1,
+       "cos"
+      ],
+      [
+       1.32,
+       0
+      ]
+     ],
+     "gain_db": -11,
+     "pitch": 587
+    },
+    {
+     "source": {
+      "type": "modal",
+      "t_d": 180,
+      "hardness": 0.8,
+      "detune_cents": 15.0,
+      "modes": 6
+     },
+     "start": 0.1,
+     "length": 0.91,
+     "env": [
+      [
+       0,
+       1,
+       "hold"
+      ],
+      [
+       0.637,
+       1,
+       "cos"
+      ],
+      [
+       0.91,
+       0
+      ]
+     ],
+     "gain_db": -16,
+     "pitch": 880
+    }
+   ],
+   "trim_db": 0,
+   "variants": 2,
+   "vary": {
+    "pitch_cents": 72,
+    "time_pct": 5,
+    "cutoff_cents": 125,
+    "gain_db": 0.6
+   }
+  }
+ ],
+ "style": {
+  "space": {
+   "size": 0.85,
+   "decay": 0.32,
+   "mix": 0.062
+  },
+  "tilt_db": -0.6
+ },
+ "level": {
+  "target_lufs": -19,
+  "ceiling_dbtp": -2
+ },
+ "notes": "Outdoor fort. Short dry transients for rapid attacks and gallop, bronze over D pentatonic for rarer magic. Mono variants under stereo music.",
+ "flows": [
+  {
+   "name": "Charge",
+   "sounds": [
+    "hoof",
+    "hoof",
+    "hoof",
+    "swing",
+    "crush"
+   ],
+   "gap": 0.04
+  },
+  {
+   "name": "Sword",
+   "sounds": [
+    "slash",
+    "hit",
+    "pierce",
+    "block",
+    "dragon"
+   ],
+   "gap": 0.03
+  }
+ ]
+}

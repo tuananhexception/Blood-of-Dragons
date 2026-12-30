@@ -55,7 +55,7 @@ function frame(a){
   }
   if(n==='wheel'||n==='counter')p='spin'+min(4,floor(u*5))
   if(n==='cavalry'){
-   let w=a.weapon
+   let w=a.weapon===5?0:a.weapon
    p=[['wind','hit','cut','raise','slam'],['load','strike','heave','swing','crash'],['spread','sight','recoil','spread','sight'],['vault','reach','wheelA','pin','reach'],['dualwind','dualhit','dualcut','dualraise','dualslam']][w][a.t<.4?0:a.t<.75?1:a.t<1.3?2:a.t<1.52?3:4]
    d+=.58*sin(a.t*11)
   }
@@ -68,7 +68,7 @@ function frame(a){
    const base=['idle','mid','mid2','left','right','hurt','low']
    p=base.includes(p)?arms[weapon].id+p:variations[weapon][p]||({raise:['raise','load','spread','vault','dualraise'],slam:['slam','crash','sight','reach','dualslam']}[p]?.[weapon]||'idle')
   }
-  if(n==='volleyBoss'&&a.t<.94)p='sight'
+  if(weapon===2&&n==='volleyBoss'&&a.t<.94)p='sight'
  }
  return {p,d,roll:-pitch*PI/8}
 }
@@ -92,6 +92,10 @@ function bodyFrame(a,draw=false){
  let {p,d,roll}=frame(a),z=a.z,hue=0,sz=1.16
  let name=a.r
  if(a===hero){
+  if(a.walking&&!a.act&&!riding&&!a.guard&&!(a.hurt>0)){
+   p='run'+round(a.step*4)%16
+   d+=.057*sin(a.step*PI/2)
+  }
   name=gender?'lady':'hero'
   if(riding){
    let age=clock-(a.mountAt??-8),cavalry=a.act==='cavalry',run=a.walking||a.act==='dash'||cavalry
@@ -102,7 +106,7 @@ function bodyFrame(a,draw=false){
    let phase=rear>.1?8+ceil(8*rear):run?stride:0
    let bob=run?1.4*sin(clock*trot*PI/2):.7*sin(clock*4)
    let lift=rear*9
-   if(draw)stack('pony'+phase,a.x,a.y,z+lift,1.28,a.d,.62*rear+.025*sin(clock*5),bag.mount===2?-.43:0,1,true)
+   if(draw)stack('pony'+phase,a.x,a.y,z+lift,1.28,a.d,.62*rear+.025*sin(clock*5),bag.coat?-10-bag.coat:0,1,true)
    z+=22+lift+bob
    if(a.walking&&!a.act)p=arms[selected].id+'idle'
    roll+=.25*rear
@@ -110,9 +114,9 @@ function bodyFrame(a,draw=false){
   }
  }else if(a.r==='lord'){
   sz=1.47+region*.017
-  name=zones[region].weapon||p==='sight'?'hero':'lord'
+  name='hero'
   hue=zones[region].hue
- }else{sz=a.elite?1.36:1.04;hue=a.elite?-.72:0}
+ }else{sz=a.elite?1.36:1.04;hue=({mauler:2.6,runner:-1.6,assassin:.88,shield:1.84,repeater:-2.2})[a.kind]??(a.elite?-.72:0)}
  if(a.fall!==undefined){roll=-a.fall*4;z+=sin(a.fall/.54*PI)*20-12*a.fall}
  if(!a.act&&!a.walking)z+=.46+.45*sin(now*3+a.bias)
  return {p,d,roll,z,sz,name,hue,light:a.flash>0?2.4:1}
@@ -160,39 +164,48 @@ function tell(a){
  }
 }
 function drawScene(){
- g.setTransform(1,0,0,1,0,0)
+ g.setTransform(board.width/1632,0,0,board.height/918,0,0)
  beginStack();resetParts()
+ if(game==='title'||game==='guide')return
  const select=game==='choose'
  let visible=props.filter(o=>{
-  if(select&&o.n==="lamp"&&o.y>0)return false
+  if(o.broken)return false
+  if(select&&(o.n==='lamp'&&o.y>0||o.n.startsWith('vendor')))return false
   let p=project(o.x,o.y,34)
-  if(lightMode&&(p.depth>680||o.n==='bush'||(p.depth>360&&o.n==='rice')))return false
+  if(lightMode&&(p.depth>680||(p.depth>360&&o.n==='rice')))return false
   if(p.depth<44||p.depth>1115||p.x< -p.k*112||p.x>1632+p.k*112)return false
   return p.depth>cam.dist-8||abs(p.x-816)>p.k*(o.n==='wall'||o.n==='gate'||o.n==='hall'||o.n==='hut'||o.n==='tent'||o.n==='skiff'?119:58)
  })
  let castList=select?[]:[hero,...mobs,...fallen]
- shadowBatch([...visible,...castList])
- for(let o of visible)stack(o.n,o.x,o.y,0,o.s,o.d,0,o.hue,1)
+ const portraits=select?[-1,1].map(side=>({x:side*42,y:0,z:0,r:'hero',bias:side,weapon:5,step:0})):[]
+ shadowBatch([...visible,...castList,...portraits])
+ for(let o of visible)stack(o.n,o.x,o.y,0,o.s,o.d,o.shiver>clock?.14*sin(clock*73):0,o.hue,1)
  if(select){
-  for(let side of [-1,1]){
-   const a={x:side*37,y:0,z:0,r:'hero',bias:side,weapon:side<0?1:0}
-   assemble(a,{p:side<0?'axeidle':'idle',name:side<0?'hero':'lady',d:PI*(side<0?.46:.54)+.085*sin(now),z:0,roll:0,sz:1.54,hue:0,light:1})
+  for(let a of portraits){
+   const side=a.bias
+   assemble(a,{p:'idle',name:side<0?'hero':'lady',d:PI*(side<0?.46:.54)+.07*sin(now*1.34+side),z:.46+.45*sin(now*2.6+side),roll:.024*sin(now*2+side),sz:side<0?1.82:1.72,hue:0,light:1})
   }
  }else for(let a of castList)actor(a)
+ if(!select){relicScene();drawMagic()}
  ambiance(select)
- flushParts()
+ flushParts();flushAuras()
  g.drawImage(surface,0,0,1632,918)
  if(select)return
  if(waypoint)ring3(waypoint.x,waypoint.y,12,yellow,3)
  if(moveGoal)ring3(moveGoal.x,moveGoal.y,12,yellow,3)
  for(let e of mobs)if(e.act)tell(e)
+ for(let h of omens){
+  let urgent=h.t<.58
+  ring3(h.x,h.y,h.r,urgent?'#cf164a52':'#a7184a20');ring3(h.x,h.y,h.r,urgent?'#ff9750':'#ed7392',urgent?3:2)
+  ring3(h.x,h.y,h.r*(1-h.t/h.life),'#ffde70',4)
+ }
  for(let h of hazards){
   let t=clamp(1-h.t/1.32,0,1)
   ring3(h.x,h.y,43,'#e63b155e');ring3(h.x,h.y,t*43,'#ffd986',4)
  }
  for(let a of mobs){
-  let q=project(a.x,a.y,a.z+(a.elite?42:35))
-  if(a.r==='lord'||a.hp>=a.maxHP||q.depth<60)continue
+  let q=project(a.x,a.y,a.z+(a.elite?52:43))
+  if(a.entry||a.r==='lord'||a.hp>=a.maxHP||q.depth<60)continue
   rect(q.x-21,q.y,42,6,brown);rect(q.x-20,q.y+1,40*a.hp/a.maxHP,4,'#ef5036')
  }
  if(hero.flash>0){

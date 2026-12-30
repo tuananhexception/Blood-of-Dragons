@@ -1,6 +1,6 @@
 const navy='#161b30',gold='#edb35a',off='#eadbbc'
 function txt(s,x,y,size,c=white,align='center',weight=700,serif=false,edge=0){
- g.font=weight+' '+size+'px '+(serif?'Georgia, "DejaVu Serif", serif':'Arial, "DejaVu Sans", sans-serif')
+ g.font=min(700,weight)+' '+size+'px Lora, serif'
  g.textAlign=align;g.textBaseline='middle';g.lineJoin='round'
  if(edge){g.strokeStyle=navy;g.lineWidth=edge;g.strokeText(s,x,y)}
  g.fillStyle=c;g.fillText(s,x,y)
@@ -9,7 +9,10 @@ function diamond(x,y,r,c){path([[x-r,y],[x,y-r],[x+r,y],[x,y+r]],c)}
 function emblem(i,x,y,c){
  g.save();g.translate(x,y)
  const line=(a,b,w,col)=>path([a,b],col,w)
- if(i===0){
+ if(i===5){
+  for(let k=0;k<4;k++)rect(-16+k*8,-14+abs(k-1)*2,7,18,c)
+  rect(-15,3,30,9,c);rect(-9,11,21,6,gold);rect(-16,0,19,6,white)
+ }else if(i===0){
   for(let j=0;j<3;j++)line([-17,8-j*7],[-4,8-j*7],2,c)
   path([[-13,12],[9,-14],[18,-17],[14,-8],[-9,15]],c)
   line([-11,13],[12,-11],2,white)
@@ -49,12 +52,16 @@ function tablet(x,y,w,h,active=false,cut=10){
   let l=x+n,t=y+n,r=x+w-n,b=y+h-n,k=cut
   path([[l+k,t],[r-k,t],[r,t+k],[r,b-k],[r-k,b],[l+k,b],[l,b-k],[l,t+k]],c)
  }
- base(-2,'#0b090b')
- base(0,stepGradient(y,y+h,active?['#fff3bd','#c77f38','#ffcb67']:['#e7c58c','#785537','#a47c46','#4a2d20']))
- base(2,'#312420')
- base(4,active?'#d59547':'#705337')
- base(5,stepGradient(y,y+h,active?['#682d23','#361b18','#61291d']:['#2c2626','#181517','#110f12']))
- for(let a of [x+7,x+w-7])for(let b of [y+7,y+h-7])diamond(a,b,2.1,ivory)
+ base(-1,'#060d18c4')
+ base(0,stepGradient(y,y+h,active?['#ffecad','#d78b47','#ffce77']:['#be965d','#805c41']))
+ base(2,stepGradient(y,y+h,active?['#ac3d2b','#731f21']:['#202735','#101522']))
+ if(w>250&&h>180){
+  base(5,'#755337');base(7,stepGradient(y,y+h,['#202639','#111425','#10121d']))
+  for(let a of [x+19,x+w-19])for(let b of [y+19,y+h-19]){
+   diamond(a,b,10,brass);diamond(a,b,6,'#922f27');diamond(a,b,3,ivory)
+  }
+ }
+ if(active){for(let a of [x+12,x+w-12])diamond(a,y+h/2,4,ivory)}
 }
 function filigree(x,y,w){
  for(let i of [-1,1]){
@@ -77,31 +84,36 @@ function meter(x,y,w,h,p,c,c2){
  rect(x,y,w*p,2,'#ffedc392')
 }
 function icon(i,x,y,size,c=ivory){
+ const crest=({heal:39,pack:40,horse:41,gem:42,shield:43,comet:44,flame:45,moon:46,palm:47})[i]
+ if(i==='fan'||i==='thunder'){
+  g.save();g.translate(x,y);g.scale(size,size)
+  for(let j=-1;j<=1;j++){
+   g.save()
+   if(i==='fan'){
+    g.translate(0,15);g.rotate(j*.62-.87);gearIcon(44,10,-8,26)
+   }else{
+    g.rotate(-.21);gearIcon(44,j*7,j*7,j?21:32)
+   }
+   g.restore()
+  }
+  g.restore();return
+ }
+ if(i==='dragon'){g.drawImage(art.dragon,x-23*size,y-24*size,46*size,48*size);return}
+ if(crest)return gearIcon(crest,x,y,round(size*41))
  g.save();g.translate(x,y);g.scale(size,size)
- if(typeof i==='number')emblem(i,0,0,c)
+ if(['book','lotus'].includes(i))sacredIcon(i,c)
+ else if(typeof i==='number')emblem(i,0,0,c)
  else if(i==='strike'){
   path([[-8,5],[10,-15],[19,-19],[16,-10],[-4,9]],c)
   path([[-7,5],[15,-15]],'#c78842',2)
   path([[-16,17],[-5,6]],gold,5);path([[-14,2],[-1,15]],white,3)
- }else if(i==='shield'){
-  path([[-15,-10],[0,-16],[15,-10],[13,5],[0,17],[-13,5]],c)
-  path([[0,-12],[11,-8],[9,4],[0,12]],'#3d4757')
  }else if(i==='dash'||i==='jump'){
   if(i==='jump')g.rotate(-PI/2)
   for(let j of [-15,0])path([[j,-13],[j+7,-13],[j+18,0],[j+7,13],[j,13],[j+9,0]],c)
- }else if(i==='heal'){
-  path([[-6,-14],[6,-14],[6,-6],[13,0],[13,10],[8,15],[-8,15],[-13,10],[-13,0],[-6,-6]],'#f45340')
-  rect(-8,-16,16,5,ivory);rect(-2,-4,4,16,white);rect(-8,2,16,4,white)
- }else if(i==='pack'){
-  rect(-15,-9,30,23,c);rect(-7,-15,14,7,c);rect(-4,-12,8,3,brown)
-  rect(-15,0,30,3,brown);rect(-3,-3,6,9,gold)
  }else if(i==='pause'){rect(-10,-12,7,24,c);rect(3,-12,7,24,c)}
  else if(i==='cam'){
   oval(0,0,12,12,c,2.6);oval(0,0,3,3,c)
   for(let i=0;i<4;i++){rect(-1,-18,2,8,c);g.rotate(PI/2)}
- }else if(i==='horse'){
-  path([[-14,14],[-10,3],[-9,-5],[-15,-1],[-10,-12],[-2,-15],[6,-11],[9,-17],[11,-7],[18,3],[13,9],[4,5],[6,15]],c)
-  rect(7,-5,3,3,brown)
  }
  g.restore()
 }
@@ -113,39 +125,49 @@ function orb(x,y,r,s,img,fn,lit=false,c=ivory){
  oval(x,y,r,r,lit?'#ffdd82':'#c8a068',3)
  oval(x,y,r-5,r-5,lit||hover?stepGradient(y-r,y+r,['#ad522d','#58161cdf']):'#15152399')
  oval(x,y,r-6,r-6,'#efcc875d',1.6)
- icon(img,x,y-(s?11:0),s?r/47:r/28,c)
+ if(img==='rage'){
+  if(lit){
+   for(let i=0;i<8;i++){
+    let a=i*PI/4+now*.56
+    diamond(x+r*cos(a),y+r*sin(a),i%2?4:7,ivory)
+   }
+   gearIcon(45,x,y-r*.22,round(r*1.22))
+  }else{
+   g.save();g.globalAlpha=.28;gearIcon(45,x,y-r*.23,round(r*1.17));g.restore()
+  }
+ }else if(img==='heavy'&&equipped()){
+  g.save();g.translate(x,y-r*.16)
+  for(let side of [-1,1]){g.scale(-1,1);gearIcon(bag.worn[0],r*.06,0,round(r*1.1))}
+  g.restore();diamond(x,y-r*.12,5,white)
+ }else if(img==='strike'&&equipped())gearIcon(bag.worn[0],x,y-r*.18,round(r*1.21))
+ else icon(img==='heavy'?5:img,x,y-(s?11:0),s?r/47:r/28,c)
  if(s)txt(s,x,y+r*.53,r>80?26:22,white,'center',700,false,4)
-}
-function pickHero(){
- rect(0,0,1632,183,stepGradient(0,183,['#130d17d1','#130d1700']))
- rect(0,575,1632,350,stepGradient(575,925,['#130d1700','#150d16f7']))
- txt('DONGLOAN',816,53,65,ivory,'center',900,true,7)
- txt('BLOOD OF DRAGONS',816,112,31,yellow,'center',900,true,5)
- txt('CHỌN CHỦ TƯỚNG',816,151,25,white,'center',700,false,5)
- for(let i of [0,1]){
-  let x=i?1091:541
-  let over=zone(i?816:110,181,706,635,()=>chooseGeneral(i))
-  tablet(x-217,663,434,125,over||gender===i)
-  txt(i?'Ngọc Lan':'Thiên Sơn',x,704,41,i?'#a2fff0':'#ffdc8d','center',900,true)
-  txt((i?'Nữ':'Nam')+' tướng    •    Chọn  ›',x,755,25,white)
- }
- txt(savable?'Chung kho đồ và tiến trình  •  Có thể đổi tướng khi về thành':'Trình duyệt chặn bộ nhớ. Tiến trình chỉ giữ trong phiên chơi này.',816,853,26,off,'center',700,false,3)
 }
 function minimap(city){
  let x=1485,y=148,r=112
+ g.save();g.translate(1508,111);g.scale(.748,.748);g.translate(-x,-y)
  oval(x,y,r+6,r+6,'#141015');oval(x,y,r+3,r+3,brass,4)
  g.save();g.beginPath();g.arc(x,y,r,0,T);g.clip()
  rect(x-r,y-r,2*r,2*r,'#1b2425ec')
- let scale=city?.44:.29
+ let scale=city?.38:practice?.29:.142
  g.save();g.translate(x,y);g.rotate(-yaw);g.scale(scale,scale);g.translate(-hero.x,-hero.y)
  let R=bounds()
  rect(-R,-R,2*R,2*R,city?'#665041':'#514d3a')
  for(let i=-4;i<=4;i++){rect(-R,i*180,R*2,3,'#ffffff15');rect(i*180,-R,3,R*2,'#ffffff15')}
  if(city){rect(-47,-R,94,R*2,'#917454');rect(-R,-33,R*2,66,'#917454');oval(0,0,79,79,'#aa9063',6)}
+ if(!city&&!practice){
+  rect(-R,-R,2*R,2*R,region===0||region===3?'#204555':'#20202e')
+  g.save();g.lineCap=g.lineJoin='round'
+  for(let [size,color] of [[2,'#546148'],[.86,'#bd9057']])for(let road of fieldPlan.roads){
+   path(road.points.map(q=>[q.x,q.y]),color,road.width*size)
+  }
+  if(moveGoal)path([hero,moveGoal,...marchPath].map(q=>[q.x,q.y]),'#ffe9a6',13)
+  g.restore()
+ }
  for(let o of props){
-  if(abs(o.x-hero.x)>410||abs(o.y-hero.y)>410)continue
-  if(o.n.startsWith('tree')||o.n==='bamboo')oval(o.x,o.y,21,21,'#2c483c')
-  else if(/gate|hut|hall|wall|stall|rock/.test(o.n))rect(o.x-28,o.y-14,56,28,'#261b21')
+  if(o.broken||abs(o.x-hero.x)>r/scale||abs(o.y-hero.y)>r/scale)continue
+  if(/^(tree|bamboo|fir|cactus|mangrove)/.test(o.n))oval(o.x,o.y,21,21,'#2c483c')
+  else if(/gate|hut|hall|wall|stall|rock|mesa|spire|alp|tent/.test(o.n))rect(o.x-28,o.y-14,56,28,'#261b21')
  }
  g.restore()
  path([[x,y],[x-134,y-132],[x+134,y-132]],'#ffedaf29')
@@ -154,8 +176,15 @@ function minimap(city){
   let k=min(1,100/(hypot(dx,dy)||1)),u=x+(dx*cos(yaw)+dy*sin(yaw))*k,v=y+(dy*cos(yaw)-dx*sin(yaw))*k
   oval(u,v,rad+2,rad+2,'#210f15');oval(u,v,rad,rad,c)
  }
- if(city)for(let a of dealers)dot(a,a.id===4?yellow:'#7cfce2',a.id===4?10:7)
+ if(city)for(let a of [...dealers,mentor])dot(a,a.id===4?yellow:'#7cfce2',a.id===4?10:7)
  else for(let a of mobs)dot(a,a.r==='lord'?yellow:a.r==='bow'?'#ffae52':'#ff5941',a.r==='lord'?11:5.4)
+ if(!city&&!practice){
+  for(let door of doors)dot(door,'#ffbc79',5)
+  dot(south(),'#7ae5df',7)
+  if(cleared||returning)dot(beacon(),yellow,10)
+ }
+ if(!practice)dot(shrine(),'#33dfff',10)
+ if(city)dot(envoy,'#ffdc6a',9)
  if(waypoint||targetMob||moveGoal)dot(waypoint||targetMob||moveGoal,white,6)
  g.translate(x,y);g.rotate(hero.d+PI/2-yaw)
  path([[0,-16],[12,13],[0,8],[-12,13]],white)
@@ -163,11 +192,12 @@ function minimap(city){
  txt('B',x-sin(yaw)*100,y-cos(yaw)*100,21,yellow,'center',800,false,4)
  tablet(x-88,y+86,176,46)
  txt('BẢN ĐỒ',x,y+109,23,ivory)
- roundHit(x,y,141,atlas)
+ g.restore();roundHit(1508,111,104,atlas)
 }
 function joystick(){
  let x=200,y=699
  roundHit(x,y,164,(id,p)=>{if(stick.id===null)steerStick(p,id)})
+ g.save();g.translate(x,y);g.scale(.82,.82);g.translate(-x,-y)
  oval(x,y,129,129,'#1b141e70');oval(x,y,129,129,'#ffda9191',3);oval(x,y,107,107,'#ffedc847',2)
  for(let i=0;i<8;i++){
   g.save();g.translate(x,y);g.rotate(PI*i/4)
@@ -175,38 +205,42 @@ function joystick(){
  }
  let u=x+stick.x*76,v=y+stick.y*76
  oval(u,v,49,49,'#1b1929cb');oval(u,v,48,48,'#f9d082',4);oval(u,v,40,40,'#a17b4b',2)
- diamond(u,v,14,ivory);diamond(u,v,9,'#743422')
+ diamond(u,v,14,ivory);diamond(u,v,9,'#743422');g.restore()
 }
 function weaponRow(){
- for(let i=0;i<5;i++){
-  let x=816+(i-2)*106,owned=practice||bag.gear[i]
-  let active=selected===i
-  zone(x-52,786,104,118,()=>equipSlot(i))
-  tablet(x-46,808-(active?8:0),92,91,active)
-  if(owned)icon(i,x,853-(active?8:0),1.69,forms[order[i]].color)
-  else{
-   g.globalAlpha=.42;icon(i,x,853,1.65,dim);g.globalAlpha=1
-   oval(x+22,864,8,10,ivory,3);rect(x+10,864,24,17,brass);rect(x+20,868,4,9,ebony)
-  }
-  if(active)diamond(x,799,8,ivory)
+ for(let [i,item] of demoSlots.entries()){
+  let x=816+(i-5.5)*79,active=studio.item===item,y=842-(active?9:0)
+  zone(x-39,781,78,120,()=>equipSlot(i))
+  tablet(x-37,y-42,74,84,active)
+  gearIcon(item,x,y,68)
+  if(active)diamond(x,y-42,7,ivory)
  }
 }
 function gameHUD(){
- let city=town&&!practice,z=zones[region],boss=mobs.find(a=>a.r==='lord'),a=arms[selected]
- rect(0,0,1632,166,stepGradient(0,166,['#101019b0','#10101900']))
- tablet(30,29,402,124)
- txt((gender?'Ngọc Lan':'Thiên Sơn')+'  •  Cấp '+rank(),51,56,25,ivory,'left')
- txt(bag.gold+' đ',409,56,23,yellow,'right')
- meter(51,79,357,23,hero.hp/hero.maxHP,'#a00d26','#f75236')
- txt(ceil(hero.hp)+' / '+hero.maxHP,230,91,19,white,'center',700,false,3)
- meter(51,111,357,10,hero.energy/100,'#149276','#79ecb3')
- meter(51,128,357,10,hero.rage/100,'#1756da','#51daff')
- orb(496,77,44,'','pause',pause)
- if(!practice)orb(1309,73,44,'','pack',()=>openShop(5))
- orb(1309,178,44,'','cam',recenter)
+ let city=town&&!practice,z=zones[region],boss=mobs.find(a=>a.r==='lord')
+ rect(0,0,1632,145,stepGradient(0,145,['#071421d6','#10101900']))
+ txt((gender?'Ngọc Lan':'Thiên Sơn')+'   •   Cấp '+rank(),41,40,26,ivory,'left',700,false,4)
+ txt(bag.gold+' đ',371,40,23,yellow,'right',700,false,4)
+ meter(41,63,330,20,hero.hp/hero.maxHP,'#a00d26','#f75236')
+ txt(ceil(hero.hp)+' / '+hero.maxHP,206,73,19,white,'center',700,false,3)
+ meter(41,89,330,9,hero.energy/100,'#149276','#79ecb3')
+ meter(41,103,330,9,hero.rage/100,'#1756da','#51daff')
+ meter(41,117,330,4,rank()===50?1:bag.xp%400/400,'#cd790d','#ffe68b')
+ orb(469,69,43,'','pause',pause)
+ if(!practice)orb(1314,66,43,'','pack',()=>openShop(5))
+ orb(1314,169,42,'','cam',recenter)
  minimap(city)
- let title=practice?'Võ đài':city?'Đông Loan':boss?z.boss+'  •  '+['','I','II','III'][boss.phase]:z.name
- txt(title,816,49,39,ivory,'center',900,true,6)
+ if(!practice){
+  const tracked=bag.accepted&&quest(),label=finished()?'Trả nhiệm vụ':tracked?quest()[0]+'  '+tally()+'/'+quest()[2]:'Nhiệm vụ'
+  if(city||tracked){
+   const w=finished()?260:tracked?397:212
+   zone(28,135,w,74,()=>journeyPanel('journal'))
+   rect(30,146,w,53,'#0f1626bb');icon('book',59,172,1.05,ivory)
+   txt(label,91,172,24,finished()?yellow:white,'left')
+  }
+ }
+ let title=practice?'Võ đài':city?'Đông Loan':boss?z.boss+'  ·  Cấp '+boss.lv+'  •  '+['','I','II','III'][boss.phase]:'Cửa '+(route+1)+'  ·  '+current().name
+ txt(title,816,43,34,ivory,'center',700,true,5)
  if(boss){
   meter(569,84,494,22,boss.hp/boss.maxHP,'#9a1526','#fc4934')
   txt(boss.hp+' / '+boss.maxHP,816,95,20,white,'center',700,false,3)
@@ -217,46 +251,71 @@ function gameHUD(){
    meter(676,175,280,7,boss.t/s.wind,'#ff760d',ivory)
   }else if(boss.stagger>0)txt('PHÁ THẾ',816,152,28,yellow,'center',850,false,5)
  }else{
-  filigree(816,82,158)
-  txt(city?'Thành trì':practice?'Chạm lại ô đầu để đổi kiếm và đao':'Đợt '+wave+' / '+z.count+'    •    '+(rounds[wave-1][1]-spawned+mobs.length)+' quân Tống',816,111,25,white,'center',700,false,5)
+  if(!city&&!cleared&&!returning)txt(practice?'Thử bộ chiêu đang trang bị':'Đợt '+wave+' / '+current().count+'    •    '+(rounds[wave-1][1]-spawned+mobs.length)+' quân Tống',816,91,25,white,'center',700,false,5)
  }
- if(ttl>0&&(!boss||!boss.act)&&clock>.08)txt(notice,816,183,27,yellow,'center',800,false,6)
+ if(ttl>0&&(!boss||!boss.act)&&clock>.08)txt(notice,816,166,25,yellow,'center',800,false,6)
+ gateHint();spiritHUD()
  if(targetMob){
   let q=project(targetMob.x,targetMob.y,targetMob.r==='lord'?80:48)
   if(q.depth>35&&q.y>173&&q.y<697){diamond(q.x,q.y,15,yellow);diamond(q.x,q.y,8,'#ff4234')}
  }
- if(combo>=3)txt(combo+' liên kích',50,183,31,yellow,'left',900,true,5)
+ if(combo>=3)txt(combo+' liên kích',45,239,30,yellow,'left',900,true,5)
  joystick()
+ if(!practice)locationTags(city)
  if(city){
-  for(let q of dealers.slice(0,4)){
-   let p=project(q.x,q.y,53)
-   if(p.depth<85||p.depth>440||p.y<180||p.y>566||p.x<112||p.x>1239)continue
-   let near=distance(q,hero)<49
-   panel(p.x-100,p.y-29,200,58,q.label,()=>near?openShop(q.id):goTo(q),near,24)
-   diamond(p.x,p.y+33,9,gold)
-  }
-  for(let i=0;i<4;i++)panel(397+213*i,791,199,90,dealers[i].label,()=>goTo(dealers[i]),false,26)
-  orb(1454,730,113,'Xuất trận','strike',atlas,true)
-  orb(1268,633,70,riding?'Xuống':'Ngựa','horse',()=>bag.mount?ride():goTo(dealers[3]))
-  panel(1346,311,249,74,'Luyện võ',trainingToggle,false)
-  txt(waypoint?'Đang đi đến '+(waypoint.label||'điểm chọn'):'Kéo để xoay góc nhìn',816,742,25,white,'center',700,false,5)
+  panel(1314,785,260,86,'Trong thành',()=>journeyPanel('townMenu'),true,27)
+  orb(1499,650,69,'Đánh','strike',id=>hold('KeyJ',id))
+  orb(1335,676,59,riding?'Xuống':'Ngựa','horse',()=>bag.mount?ride():goTo(dealers[3]))
+  orb(1499,495,59,'Trụ','gem',walkToShrine)
+  if(waypoint)txt('Đang đi đến '+(waypoint.label||'điểm chọn'),816,859,24,white,'center',700,false,5)
  }else{
-  weaponRow()
-  txt(a.name,816,763,26,ivory,'center',700,false,5)
-  orb(1454,724,100,'Đánh','strike',id=>hold('KeyJ',id),!!keys.KeyJ)
-  orb(1261,789,71,'Né','dash',id=>hold('Space',id),hero.act==='dash')
-  orb(1248,610,74,'Đỡ','shield',id=>hold('KeyL',id),hero.guard)
-  orb(1391,517,76,'Chiêu',selected,id=>hold('KeyK',id),hero.act===a.heavy)
-  orb(1542,417,73,riding?'Long Mã':'Nộ',4,id=>hold('KeyU',id),hero.rage>=100,'#ff7423')
-  if(hero.rage<100)txt(floor(hero.rage)+'%',1542,404,26,white,'center',800,false,5)
-  orb(1107,708,60,'Nhảy','jump',id=>hold('KeyI',id))
-  orb(426,785,66,riding?'Xuống':'Ngựa','horse',ride)
-  orb(419,616,65,practice?'Lập trận':pots>0?ceil(pots)+'s':'× '+bag.bag,'heal',()=>practice?trainingLine():heal())
+  orb(1479,739,95,'Đánh','strike',id=>hold('KeyJ',id),!!keys.KeyJ)
+  orb(1296,811,62,'Né','dash',id=>hold('Space',id),hero.act==='dash')
+  orb(1276,653,62,'Đỡ','shield',id=>hold('KeyL',id),hero.guard)
+  g.save()
+  const dragon=magic.find(p=>p.kind===8)
+  if(dragon){
+   const q=project(dragon.x,dragon.y,38)
+   if(q.x>1070&&q.y>272&&q.y<642)g.globalAlpha=.23
+  }
+  orb(1406,543,65,'Chiêu','heavy',id=>hold('KeyK',id),hero.act===fightingStyle().heavy)
+  const mountedArt=riding&&!equipped()?.rage
+  orb(1543,421,62,mountedArt?'Long Mã':'Nộ',mountedArt?'horse':'rage',id=>hold('KeyU',id),hero.rage>=100,'#ff7423')
+  if(hero.rage<100)txt(floor(hero.rage)+'%',1543,407,27,white,'center',800,false,5)
+  let art=school[technique]
+  orb(1229,483,72,art.short,art.icon,id=>hold('KeyO',id),!hero.skillCD,'#8effd1')
+  if(hero.skillCD>0)txt(ceil(hero.skillCD)+'s',1229,473,33,white,'center',900,false,5)
+  g.restore()
+  orb(1139,769,57,'Nhảy','jump',id=>hold('KeyI',id))
+  orb(402,800,57,riding?'Xuống':'Ngựa','horse',ride)
+  orb(402,650,57,practice?'Lập trận':pots>0?ceil(pots)+'s':'× '+bag.bag,'heal',()=>practice?trainingLine():heal())
+  if(!practice)orb(1520,272,49,'Trụ','gem',walkToShrine)
   if(practice){panel(50,214,226,74,'Diễn võ',demoToggle,true,28);panel(50,303,226,74,'Rời võ đài',trainingToggle);panel(50,392,226,74,slow?'Tốc độ ×0,44':'Tốc độ ×1',()=>{slow=!slow},slow,25)}
  }
 }
+function surveyInset(i){
+ const {roads,exits}=survey(i)
+ const points=roads.flatMap(r=>r.points)
+ const scale=105/max(...points.flatMap(p=>[abs(p.x),abs(p.y)]))
+ const xy=p=>[209+p.x*scale,308+p.y*scale]
+ tablet(70,158,278,308)
+ txt(stages[i].name,209,184,24,ivory)
+ g.save();g.lineJoin=g.lineCap='round'
+ for(let [width,color] of [[1.85,'#5c6850'],[.59,'#efbd7b']]){
+  for(let r of roads)path(r.points.map(xy),color,max(3,r.width*scale*width))
+ }
+ exits.forEach((p,k)=>{
+  const [x,y]=xy(p)
+  diamond(x,y,11,'#251e21');diamond(x,y,8,k===0?yellow:k===3?'#7ae5df':'#ff785c')
+ })
+ if(!town&&route===i){let [x,y]=xy(hero);oval(x,y,7,7,white);oval(x,y,8,8,navy,2)}
+ g.restore()
+ for(let [x,c,label] of [[94,'#7ae5df','Nam'],[183,'#ff785c','Địch'],[268,yellow,'Bắc']]){
+  diamond(x,441,7,c);txt(label,x+13,441,19,ivory,'left')
+ }
+}
 function worldMap(){
- let z=zones[destination]
+
  rect(0,0,1632,918,'#0e0b18df');tablet(36,26,1560,868)
  rect(53,45,1526,693,stepGradient(45,738,['#192b32','#33423e','#172e36']))
  g.save();g.beginPath();g.rect(54,45,1524,693);g.clip()
@@ -284,75 +343,106 @@ function worldMap(){
  let nodes=[{x:179,y:538},...zones]
  for(let i=1;i<nodes.length;i++){
   let a=nodes[i-1],b=nodes[i]
-  g.setLineDash([9,9]);path([[a.x,a.y],[b.x,b.y]],'#efd097',4);g.setLineDash([])
+  g.setLineDash([9,9]);path([[a.x,a.y-31],[b.x,b.y-31]],'#efd097',4);g.setLineDash([])
  }
  g.restore()
  txt('SƠN HÀ',816,88,43,ivory,'center',900,true,5)
- panel(80,67,222,74,'Về thành',()=>travelTo(-1))
+ if(!town)panel(80,67,235,74,'Chỉ cổng Nam',()=>travelTo(-1))
  panel(1392,67,154,74,'Đóng',atlas)
  panel(71,501,216,78,'Đông Loan',()=>travelTo(-1))
  for(let [i,q] of zones.entries()){
-  let active=i===destination,c=bag.clears[i]?'#8dfbd1':ivory
-  let x=q.x,y=q.y,w=i===9?269:207
-  zone(x-w/2,y-52,w,124,()=>destination=i)
+  let active=i===floor(destination/3),done=bag.clears[3*i+2],locked=i*3>unlocked()
+  let c=done?'#8dfbd1':locked?'#bcbbbb':ivory
+  let x=q.x,y=q.y-31,w=i===9?269:207
+  zone(x-w/2,y-52,w,124,()=>destination=i*3+clamp(unlocked()-i*3,0,2))
   if(active){oval(x,y,44,44,'#ffcc62',4);oval(x,y,48,48,'#ffdf8d72',3)}
-  diamond(x,y,40,c);diamond(x,y,36,active?'#aa341c':'#271d1c')
-  txt(bag.clears[i]?'✓':i+1,x,y,28,c)
-  txt(q.name,x,y+62,27,active?yellow:white,'center',800,false,6)
+  diamond(x,y,37,c);diamond(x,y,33,active?'#aa341c':'#271d1c')
+  txt(done?'✓':i+1,x,y,26,c)
+  txt(q.name,x,y+53,25,active?yellow:c,'center',800,false,5)
  }
- rect(53,740,1526,3,brass)
- txt((destination+1)+'. '+z.name+'   •   '+z.boss+'   •   '+z.hp+' HP',90,792,29,ivory,'left')
- txt((destination<3?'Dễ':destination<6?'Vừa':destination<9?'Khó':'Tử chiến')+'    /    '+(bag.progress[destination]===z.count?'Gặp tướng':'Đợt '+(bag.progress[destination]+1)+' trên '+z.count)+'    /    Thắng '+bag.clears[destination]+' trận',90,844,25,off,'left')
- panel(1150,765,395,98,'Dịch chuyển  ›',()=>travelTo(destination),true,32)
+ surveyInset(destination)
+ let base=floor(destination/3)*3,stage=stages[destination],open=destination<=unlocked()
+ rect(53,681,1526,186,'#130f1a');rect(53,681,1526,3,brass)
+ for(let j=0;j<3;j++){
+  let i=base+j,p=stages[i],x=77+360*j
+  let over=zone(x,706,344,99,()=>destination=i)
+  tablet(x,706,344,99,i===destination||over)
+  txt((i+1)+'  '+p.name,x+172,737,25,i>unlocked()?dim:ivory)
+  txt((bag.clears[i]?'✓  ':i>unlocked()?'Khóa   ':'')+(p.boss?'Trùm cấp '+(i+3):'Cấp '+p.lv)+'  •  '+p.count+' đợt',x+172,776,22,i>unlocked()?dim:yellow)
+ }
+ if(open&&(town||cleared||destination===route))panel(1171,706,373,99,!town&&!cleared?'Tiếp tục':'Đánh dấu cổng',()=>travelTo(destination),true,32)
+ else{tablet(1171,706,373,99);txt(open?'Đang giao chiến':'Chưa mở',1358,756,29,dim)}
+ txt(!open?'Cần thắng cửa '+destination+' trước':stage.boss?stage.boss+'   •   '+relics[stage.area]+'   •   '+arts[stage.area]:biomes[stage.area]+'   •   '+(bag.progress[destination]?'Tiếp tục đợt '+(1+bag.progress[destination]):'Đánh bại toàn bộ quân Tống'),80,840,24,white,'left')
+ txt('Đã thắng '+bag.clears.filter(Boolean).length+' / 30',1522,840,24,ivory,'right')
 }
 function modal(){
+ if(game==='shop'&&shop===5)return inventoryUI()
  rect(0,0,1632,918,'#0b0911b8');tablet(300,58,1032,802)
- let trade=game==='shop',inv=shop===5,paused=game==='pause',win=game==='win'
- let s=trade?(inv?'Túi đồ':dealers[shop].label):paused?'Tạm dừng':win?'Đại thắng':'Thất thủ'
+ let trade=game==='shop',inv=shop===5,paused=game==='pause'
+ let s=trade?(inv?'Túi đồ':dealers[shop].label):paused?'Tạm dừng':'Thất thủ'
  txt(s,816,125,48,ivory,'center',900,true)
- filigree(816,172,324)
+ if(!trade||shop!==1&&shop!==2)filigree(816,172,324)
  let z=zones[region]
  if(trade){
   panel(1133,88,155,76,'Đóng',closeMenu)
-  txt((inv?'Cấp '+rank():dealers[shop].who)+'     ◆     '+bag.gold+' đồng',816,215,28,yellow)
-  for(let [i,r] of actions().entries()){
-   let y=255+i*98
-   let over=zone(349,y,934,90,()=>buy(i))
-   tablet(349,y,934,90,over||i===choice)
-   if(inv||shop===1)icon(i,413,y+45,1.6,forms[order[i]].color)
-   else txt(i+1,410,y+46,28,brass)
-   txt(r.name,473,y+30,27,r.off?dim:white,'left')
-   txt(r.desc,473,y+63,21,dim,'left')
-   txt(r.off?'—':r.price?r.price+' đ':'Dùng',1241,y+45,26,r.price>bag.gold?'#ff977a':yellow,'right')
+  const enchanting=shop===1&&collection===3
+  if(shop===1||shop===2){
+   const tabs=shop===1?[...traditions,'Phép']:traditions
+   for(let [j,label] of tabs.entries())panel(349+j*190,166,181,63,label,()=>chooseCollection(j),collection===j,24)
+   txt(bag.gold+' đồng',1280,202,26,yellow,'right')
+  }else txt(dealers[shop].who+'     ◆     '+bag.gold+' đồng',816,215,28,yellow)
+  if(enchanting)forgeHeader()
+  else if(shop===2||shop===1&&collection>0||shop===3)shopDisplay()
+  if(shop===3){
+   txt('Màu lông chiến mã',963,455,28,ivory)
+   for(let [j,label] of coats.entries()){
+    let x=651+j%2*319,y=487+floor(j/2)*91
+    panel(x,y,302,81,label,()=>chooseCoat(j),bag.coat===j,24)
+    diamond(x+37,y+41,14,['#bc5834','#fff9e5','#42384a','#ffb530','#97adcb','#992849'][j])
+   }
   }
-  txt(menuMsg||armor[bag.coat]+'    •    '+stable[bag.mount]+'    •    '+bag.bag+'/12 bình thuốc',816,791,25,yellow)
+  for(let [i,r] of actions().entries()){
+   let y=(enchanting?324:239)+i*88
+   let over=zone(349,y,934,81,()=>buy(i))
+   tablet(349,y,934,81,over||i===choice)
+   if(enchanting)icon(r.icon,413,y+40,1.51,r.color)
+   else if(r.item!=null||shop===3||shop===0)gearIcon(r.item??(shop===3?41:39),413,y+39,75)
+   else txt(i+1,410,y+46,28,brass)
+   txt(r.name,473,y+30,27,r.color||(r.off?dim:white),'left')
+   txt(r.desc,473,y+63,21,dim,'left')
+   txt(r.button||(r.off?'—':r.price?r.price+' đ':'Dùng'),1241,y+45,26,r.price>bag.gold?'#ff977a':yellow,'right')
+  }
+  txt(menuMsg||(enchanting?'Mua một lần • Gắn lại miễn phí • Mỗi vũ khí một phép':(equipped()?.name||arms[selected].name)+'    •    '+stable[bag.mount]+'    •    '+bag.bag+'/12 bình thuốc'),816,791,25,yellow)
  }else{
-  txt(paused?(practice?'Võ đài':town?'Thành Đông Loan':z.name+'  •  Quân Tống'):win?'Đã hạ '+z.boss+' tại '+z.name:'Điểm tái đấu   •   '+(bag.stage===z.count?z.boss:'Đợt '+(bag.stage+1)),816,219,30,yellow)
+  txt(paused?(practice?'Võ đài':town?'Thành Đông Loan':z.name+'  •  Quân Tống'):'Điểm tái đấu   •   '+(bag.stage===current().count?z.boss:'Đợt '+(bag.stage+1)),816,219,30,yellow)
   if(paused){
    for(let [i,line] of [
     'Kéo để xoay • Chụm để thu phóng • Chạm địch để bám đuổi',
     'WASD di chuyển    Z/X xoay    C đặt lại góc nhìn    Tab bản đồ',
-    'Giữ J liên kích    K kỹ năng    I nhảy    U nộ    G cưỡi ngựa',
-    'L đỡ đòn cam    Space né đòn tím    R thuốc    Q/E đổi vũ khí'
+    'J liên kích   K đòn mạnh   O võ công   I nhảy   U nộ   G ngựa',
+    'L đỡ đòn cam    Space né đòn tím    R thuốc    B hành trang'
    ].entries())txt(line,816,288+i*48,25,off)
-   panel(359,494,436,86,practice?'Rời võ đài':'Luyện võ',()=>{resume();trainingToggle()})
+   panel(359,494,436,86,practice?'Rời võ đài':town?'Luyện võ':'Hành trang',()=>{resume();if(practice||town)trainingToggle();else openShop(5)})
    panel(836,494,436,86,muted?'Bật tiếng':'Tắt tiếng',()=>{muted=!muted;wake()})
-   panel(359,598,436,86,town&&!practice?'Đổi tướng':'Về thành',()=>{if(practice){game='go';trainingToggle();home()}else if(town)selectGeneral();else home()})
+   panel(359,598,436,86,town&&!practice?'Đổi tướng':practice?'Về thành':'Chỉ cổng Nam',()=>{if(practice){game='go';trainingToggle();home()}else if(town)selectGeneral();else withdraw()})
    panel(836,598,436,86,'Bản đồ tổng',atlas)
    panel(359,714,436,95,lightMode?'Hình ảnh  •  Nhẹ':'Hình ảnh  •  Chi tiết',switchQuality)
    panel(836,714,436,95,'Tiếp tục',resume,true,32)
   }else{
    txt(kills+' quân bị hạ    •    Chuỗi cao nhất '+streak+'    •    '+bag.gold+' đồng',816,325,28,off)
-   panel(530,422,572,96,win?'Về thành':'Tái đấu',resume,true,33)
-   panel(530,546,572,92,'Bản đồ tổng',atlas)
-   if(!win)panel(530,663,572,92,'Về thành',home)
+   panel(530,422,572,96,'Chọn chiêu và tái đấu',retryGate,true,31)
+   panel(530,546,572,92,'Rút về cổng Nam',withdraw)
   }
  }
 }
 function HUD(){
- hits=[];g.setTransform(1,0,0,1,0,0)
- if(game==='choose')pickHero()
+ hits=[];g.setTransform(board.width/1632,0,0,board.height/918,0,0)
+ if(game==='title')titleScreen()
+ else if(game==='guide')guideUI()
+ else if(game==='choose')pickHero()
+ else if(['journal','travel','townMenu'].includes(game))journeyUI()
  else if(game==='atlas')worldMap()
+ else if(game==='march'||game==='shop'&&shop===6)schoolUI()
  else if(game==='go')studio?demoUI():gameHUD()
  else modal()
 }

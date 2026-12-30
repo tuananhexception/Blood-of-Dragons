@@ -7,7 +7,7 @@ import json
 # 4 guild colours and stall canopies
 colors=['268875','af4328','405897','8c5831']
 for idx,c in enumerate(colors):
- new(95,63,74,1)
+ new(95,63,74,2)
  for x in (-33,33):
   for y in (-12,12):
    box(x,y,0,5,5,38,'482833');box(x,y,2,7,7,3,'846254')
@@ -35,7 +35,7 @@ for idx,c in enumerate(colors):
   else:
    ball(x,10,15,5,5,4,'e5a343')
  save('stall'+str(idx))
- new(46,46,54,1)
+ new(37,39,42,3)
  for i in (-1,1):
   box(i*3,1,0,5,6,5,ink);line((i*6,0,18),(i*8,3,11),2.5,c);ball(i*8,4,10,2,2,2,skin)
  for j in range(16):
@@ -54,7 +54,7 @@ for idx,c in enumerate(colors):
  save('vendor'+str(idx))
 # Chestnut war horse, four separate hind and fore limbs and tack.
 for frame in range(17):
- new(69,91,56,2)
+ new(49,63,51,4)
  f=(frame-1)*m.pi/4
  rear=max(0,(frame-8)/8)
  coat='9b4931';mane='271c2a';highlight='cb7541'
@@ -90,14 +90,30 @@ for frame in range(17):
  ball(0,-2,z+6,7,9,2,'492638')
  for k in range(14):
   ball(m.sin(f)*k*.19,-16-k*.67,z+4-k*(.61 if frame else 1.03),2.35,2,2.6,mane)
+ # Bridle discs, braided mane, cavalry saddlecloth and layered chest harness.
+ for side in (-1,1):
+  ball(side*2.37,27.48,z+10,.68,.59,.58,'241722')
+  ball(side*4.17,21,z+14.28,.32,.44,.35,cream)
+  line((side*4,24,z+10),(0,27,z+12),.52,gold)
+  line((side*6,8,z+4),(side*4,16,z-1),.99,maroon)
+  line((side*4,16,z-1),(0,17,z-2),1,gold)
+  for j in range(3):
+   line((side*8.44,-7+j*4,z+3),(side*8.44,-5+j*4,z-1),.4,gold)
+   line((side*8.44,-5+j*4,z-1),(side*8.44,-3+j*4,z+3),.4,gold)
+   ball(side*8.48,-5+j*4,z-4.38,.54,.72,.82,'39cdb9')
+  for k in range(7):
+   line((0,15-k,z+17-k*1.43),(side*3.4,12-k,z+14-k*1.28),1.12,'482634' if k%2 else mane)
+  for j in range(4):
+   ball(side*4.7,11+j,z+2-j*.5,.8,.81,.95,lit if j%2 else gold)
+ ball(0,17,z-2,2,1.3,2,gold);ball(0,18,z-2,1.26,.82,1.28,'25c4ad')
  save('pony'+str(frame))
 # Frontier, wreckage, sharpened stakes, banners
-new(66,42,44,1)
+new(66,42,44,2)
 for i in range(-24,25,8):
  line((i,-7,0),(i,10,28),2.7,'583530');line((i,8,24),(i,12,32),1.45,'d89652')
 for z in [8,17]:box(0,7,z,57,4,4,'703c2a')
 save('spikes')
-new(64,34,78,1)
+new(64,34,78,2)
 box(0,0,1,5,5,67,'562729');ball(0,0,70,2,2,4,lit)
 for i in range(1,29):
  for j in range(32):
@@ -106,7 +122,7 @@ for i in range(1,29):
   box(i,k,35+j+k,1,1,1,'daa454' if j in (1,30) or abs(14-i)+abs(16-j)==10 else '263450')
 for x,z in [(-6,0),(6,0),(0,4),(0,-4)]:box(14+x,2,50+z,2 if x==0 else 4,2,3,lit)
 save('song')
-new(61,50,48,1)
+new(61,50,48,2)
 box(0,0,6,42,22,9,'68322a')
 for k in range(-18,19,5):box(k,0,9,3,25,9,'995632')
 for i in (-13,13):
@@ -114,7 +130,7 @@ for i in (-13,13):
 line((4,0,14),(25,-4,28),2,'472738')
 save('wreck')
 # Vietnamese shallow-water skiff with a bamboo sail
-new(117,45,96,1)
+new(117,45,96,2)
 for i in range(-52,53):
  h=round((i/52)**4*11);w=round(16-12*(abs(i)/52)**2)
  box(i,0,h,1,w*2,9,'873e27')
@@ -127,7 +143,7 @@ for j in range(60):
   box(i,round(6*m.sin(m.pi*(i+16)/44)),19+j,1,1,1,'944627' if j%9==0 else ('dd702e' if i>2 else 'ffc768'))
 line((-39,2,27),(-9,-20,0),1.8,wood)
 save('skiff')
-new(45,45,26,1)
+new(45,45,26,2)
 for j in range(7):
  a=j*m.tau/7
  x,y=10*m.cos(a),10*m.sin(a)
@@ -137,7 +153,7 @@ for j in range(7):
  line((x*.5,y*.5,13),(x*.65,y*.65,22),2,'ffb7c8')
 ball(0,0,17,5,5,4,'ffcd4a')
 save('lotus')
-new(47,47,123,1)
+new(47,47,123,2)
 for j in range(5):
  box(0,0,4*j,43-4*j,43-4*j,4,['41404c','696270'][j%2])
 box(0,0,20,18,18,78,'655d68')
@@ -149,7 +165,7 @@ for s in (-1,1):
 for j in range(3):box(0,0,97+4*j,28+3*j,28+3*j,4,[gold,wood,stone][j])
 ball(0,0,113,8,8,7,'f7bc44')
 save('pillar')
-new(107,83,78,1)
+new(107,83,78,2)
 for i in range(-48,49):
  z=round(5+42*(1-abs(i)/48))
  box(i,0,z,1,72,3,'bd7e54' if i%18 else '693523')

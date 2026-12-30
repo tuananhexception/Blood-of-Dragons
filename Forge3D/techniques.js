@@ -26,6 +26,9 @@ const forms={
   travel:[[.14,.86,34],[.98,1.42,65]],
   hits:[[.24,127,PI,32,45,'spin-slash'],[.52,127,PI,32,45,'spin-slash'],[.81,127,PI,32,45,'spin-slash'],[1.44,140,PI,92,560,'ground-slam']]}
 }
+forms.fists={name:'Hổ Quyền',hint:'Ba đấm • Chấn địa',color:'#ffd782',duration:1.24,
+ poses:[[0,'guard'],[.13,'twist'],[.19,'hit'],[.33,'lock'],[.39,'hit'],[.53,'twist'],[.62,'hit'],[.74,'draw'],[.94,'cleave'],[1.15,'low']],
+ travel:[[.05,.63,91],[.78,.95,121]],hits:[[.19,60,2,27,28,'blunt-hit'],[.39,62,2.1,28,35,'blunt-hit'],[.62,68,2,32,48,'blunt-hit'],[.94,92,PI,66,325,'ground-slam']]}
 const order=Object.keys(forms)
 for(let id of order)moves[id]=[forms[id].duration,forms[id].hits[0][0]]
 // Mounted special stays in the saddle through the rear, run and landing.
@@ -53,7 +56,7 @@ function startArt(a){
  a.vx=a.vy=0;a.history=[];ttl=0
  if(a.act==='cavalry'){effect('fire-ring',a,1.3,0,2.72);sfx(423,113,.47,.15)}
  if(a.act==='storm')effect('fire-ring',a,1.34,0,2.05)
- sfx(87,516,.42,.1);sfx(320,178,.38,.07)
+ if(!forms[a.act].school)cue('charm',.74,.78)
 }
 function leap(a,start,end,height){
  let t=clamp((a.t-start)/(end-start),0,1)
@@ -66,6 +69,9 @@ function perform(a){
   leap(a,1.2,1.56,23)
   if(t>.45&&t<1.5&&Math.random()<.62)burst(a.x,a.y,4,'impact')
  }
+ if(id==='judgment')leap(a,.82,1.23,31)
+ if(id==='inferno')leap(a,1.05,1.58,39)
+ if(id==='lotusDance')leap(a,.23,.76,22)
  if(id==='quake')leap(a,.96,1.52,38)
  if(id==='storm')leap(a,.91,1.44,39)
  if(id==='volley'){
@@ -80,11 +86,12 @@ function perform(a){
  }
 }
 function artFx(a,n,range){
- let [scale,speed]=({'sword-slash':[1.1,2],'heavy-cleave':[.84,3.6],uppercut:[.79,2.3],
+ let [scale,speed]=({'blunt-hit':[.65,2.9],'sword-slash':[1.1,2],'heavy-cleave':[.84,3.6],uppercut:[.79,2.3],
   'spear-sweep':[1.15,3.1],'ground-slam':[1.12,3.3],'spin-slash':[1.23,2.32],thrust:[range/145,1.95]})[n]
  let flat=['ground-slam','spin-slash','spear-sweep'].includes(n)
  effect(n,a,scale,0,speed,a.z)
  let e=fx.at(-1)
+ if(a===hero&&forms[a.act]?.hue!=null){e.art=a.act;e.angle=a.d}
  if(n==='thrust'){
   e.volley=a.act==='volleyBoss'
   if(a===hero){
@@ -111,20 +118,24 @@ function shootFan(a,i){
   let z=a.z+(i===3?15:20)
   arrows.push({friendly:true,muzzle:tips[(i+j)%tips.length],x:a.x+16*cos(d),y:a.y+16*sin(d),z,d,t:0,spent:new Set(),power:i===5?32:18})
  }
- sfx(1180,86,.18,.105,'sawtooth');sfx(242,57,.15,.07)
+ charmStrike(a);cue('bolt')
 }
 function flyBolt(p){
- move(p,p.d,408);p.t+=dt;p.z=max(13,p.z-dt*120)
+ move(p,p.d,408);p.t+=dt;if(blockBolt(p)){p.t=2;return}p.z=max(13,p.z-dt*120)
  for(let e of mobs){
-  if(e.hp<=0||e.inv>0||p.spent.has(e)||distance(p,e)>17)continue
+  if(e.hp<=0||e.entry||e.inv>0||p.spent.has(e)||distance(p,e)>17)continue
   p.spent.add(e)
   if(e.lastBolt>clock)continue
   e.lastBolt=clock+.089
-  damageEnemy(e,p.power,p.d,p.power>20?128:43,!p.basic)
-  effect('hit-spark',e,.52,p.d,2.1,15);shake=1.2;sfx(632,112,.11,.03)
+  damageEnemy(e,p.power,p.d,p.power>20?128:43,!p.basic);charmHit(e)
+  effect('hit-spark',e,.52,p.d,2.1,15);shake=1.2;cue('hit',.53)
  }
 }
 function damageEnemy(e,damage,d,kb,ultimate,burn=false){
+ if(e.hp<=0||e.entry)return
+ if(e.kind==='shield'&&!ultimate&&!burn&&cos(d-e.d)<-.17&&!['heavy','quakeAxe','pike','crusher','guardBreak','siegebreak','saiBarrage'].includes(hero.act)){
+  damage*=.42;effect('parry',e,.32,0,3,14)
+ }
  let boss=e.r==='lord'
  if(!burn&&e.hp>0){
   burst(e.x,e.y,ultimate?8:5,'spark')
@@ -132,16 +143,16 @@ function damageEnemy(e,damage,d,kb,ultimate,burn=false){
  }
  if(!practice)damage=round(damage*strength())
  if(boss&&!burn){
-  if(e.stagger>0)damage=round(damage*1.45)
+  if(e.stagger>0)damage=round(damage*1.33)
   else{
    if(e.act&&e.t<threats[e.act].wind)damage=round(damage*.76)
-   e.poise-=hero.act==='quakeAxe'?48:hero.act==='heavy'?29:ultimate?5:damage*.18
-   if(e.poise<=0)staggerBoss(e,1.05)
+   e.poise-=hero.act==='quakeAxe'?48:hero.act==='heavy'?29:hero.act==='school4'?35:ultimate?4:damage*.136
+   if(e.poise<=0)staggerBoss(e,.79)
   }
  }
  e.hp=max(0,e.hp-damage);e.flash=.079
  if(!burn&&(!boss||e.hp<=0)&&(!e.elite||e.act!=='breach'||ultimate||e.hp<=0)){
-  e.hurt=boss?.134:.36;e.act='';e.t=0
+  e.hurt=boss?.134:e.elite?.21:.31;e.act='';e.t=0
   push(e,d,boss?kb*.38:kb)
  }
  if(!ultimate)hero.rage=min(100,hero.rage+(boss?5:2.65))
@@ -153,22 +164,50 @@ function damageEnemy(e,damage,d,kb,ultimate,burn=false){
  }
 }
 function trainingLine(){
- arrows=[];mobs=[];fallen=[];fx=[];shake=hitStop=0
- Object.assign(hero,{x:-30,y:Y(0),d:0,z:0,act:'',t:0,history:[],walking:false,guard:false})
+ auraBursts.length=0;magic=[];arrows=[];mobs=[];fallen=[];fx=[];shake=hitStop=0
+ Object.assign(hero,{ward:0,x:-30,y:Y(0),d:0,z:0,act:'',t:0,history:[],walking:false,guard:false})
  for(let [x,y] of [[60,0],[92,-30],[87,40],[-54,-43],[-64,35],[12,-77],[8,73],[145,0],[137,62],[136,-63]])
   mobs.push(man(hero.x+x,hero.y+y,'foe',90,atan2(-y,-x)))
  timer=0;combo=comboTime=0;camera.x=hero.x;camera.y=hero.y-36
 }
 function togglePractice(){
  if(!practice){
-  saved={particles,oldYaw:yaw,savedSelection:selected,riding,hazards,pots,arena,checkpoint,hero,arrows,mobs,fallen,fx,loot,level,cleared,kills,spawned,wave,timer,combo,comboTime,hitStop,shake,clock,notice,ttl,streak,travel,started,acc,cam:{...camera}}
+  saved={particles,oldYaw:yaw,riding,hazards,pots,arena,checkpoint,hero,arrows,mobs,fallen,fx,loot,level,cleared,kills,spawned,wave,timer,combo,comboTime,hitStop,shake,clock,notice,ttl,streak,travel,started,acc,cam:{...camera}}
   init();particles=[];riding=false;hazards=[];practice=true;started=true;trainingLine()
   Object.assign(camera,{x:hero.x,y:hero.y-34,zoom:1.92})
  }else{
-  if(!bag.gear[selected])selected=saved.savedSelection
+  applyOutfit()
   yaw=saved.oldYaw
   ;({particles,riding,hazards,pots,arena,checkpoint,hero,arrows,mobs,fallen,fx,loot,level,cleared,kills,spawned,wave,timer,combo,comboTime,hitStop,shake,clock,notice,ttl,streak,travel,started,acc}=saved)
+  auraBursts.length=0;magic=[]
   Object.assign(camera,saved.cam);saved=null;practice=slow=false
  }
  map();keys={};pending={}
 }
+
+// The base move order is also the saved stance index. Extra forms are keyed by item.
+function weaponArt(id,name,hue,duration,poses,travel,hits){
+ forms[id]={name,hue,duration,poses,travel,hits}
+ moves[id]=[duration,hits[0][0]]
+}
+weaponArt('tidal','Thủy Triều',2.13,1.67,
+ [[0,'low'],[.18,'skim'],[.31,'cut',-1],[.48,'hit',-3],[.68,'end',-T],[.91,'drag',-T],[1.02,'strike',-T],[1.18,'raise',-T],[1.31,'slam',-T],[1.67,'idle',-T]],
+ [[.18,.64,103],[1.03,1.31,174]],[[.33,105,PI,42,-52,'spin-slash'],[.62,109,PI,43,-84,'spin-slash'],[1.02,97,2.24,39,36,'uppercut'],[1.31,127,2.71,87,374,'heavy-cleave']])
+weaponArt('judgment','Thiên Phán',3.04,1.78,
+ [[0,'coil'],[.25,'wind',-.69],[.38,'hit'],[.54,'end',.72],[.86,'draw'],[1.04,'raise'],[1.23,'cleave'],[1.46,'drag'],[1.78,'idle']],
+ [[.27,.46,182],[.88,1.21,85]],[[.38,114,2.36,66,71,'heavy-cleave'],[1.23,146,PI,139,405,'ground-slam']])
+weaponArt('inferno','Hỏa Ngục',-.41,1.88,
+ [[0,'load'],[.23,'heave'],[.41,'swing',2],[.68,'fall',T],[.78,'crash',T],[1.08,'haul',T],[1.36,'fly',T],[1.54,'strike',T],[1.65,'crash',T],[1.88,'load',T]],
+ [[.28,.68,107],[1.22,1.58,88]],[[.44,112,PI,42,-82,'spin-slash'],[.76,99,2,55,72,'heavy-cleave'],[1.58,143,PI,116,372,'ground-slam']])
+weaponArt('eclipsePike','Nhật Thực',-1.64,1.71,
+ [[0,'pin'],[.24,'ready'],[.39,'reach'],[.65,'wheelA',-.81],[.92,'wheelB',2.7],[1.15,'wheelC',T],[1.29,'pin',T],[1.42,'reach',T],[1.71,'ready',T]],
+ [[.28,.43,266],[1.29,1.45,327]],[[.39,139,1.2,48,28,'thrust'],[.91,134,PI,62,-108,'spear-sweep'],[1.42,160,1.38,104,470,'thrust']])
+weaponArt('iaido','Nhất Thiểm',-.86,1.36,
+ [[0,'low'],[.25,'coil',-.84],[.35,'whip'],[.408,'hit'],[.52,'end',.86],[.77,'lock'],[.85,'hit'],[.96,'cut',-.8],[1.36,'idle']],
+ [[.31,.53,492],[.78,.94,243]],[[.39,103,2.6,63,85,'sword-slash'],[.51,103,PI,44,63,'spin-slash'],[.86,117,PI,91,381,'heavy-cleave']])
+weaponArt('lotusDance','Vũ Điệu Anh Đào',1.93,1.93,
+ [[0,'pin'],[.24,'vault'],[.51,'wheelA',3],[.73,'wheelC',T],[1.04,'wheelB',9],[1.23,'wheelA',2*T],[1.43,'ready',2*T],[1.58,'reach',2*T],[1.93,'pin',2*T]],
+ [[.34,1.26,53],[1.46,1.66,177]],[[.42,116,PI,36,-76,'spear-sweep'],[.76,127,PI,39,-87,'spin-slash'],[1.13,125,PI,44,54,'spear-sweep'],[1.58,130,PI,92,318,'ground-slam']])
+weaponArt('phantom','Ảnh Sát',-1.31,1.47,
+ [[0,'dualwind'],[.22,'dualhit'],[.36,'dualcut',-.8],[.52,'dualhit'],[.65,'dualend',.71],[.81,'dualcut'],[.98,'dualraise'],[1.17,'dualslam'],[1.47,'dualidle']],
+ [[.08,.84,136],[1.07,1.19,177]],[[.22,81,2,37,69,'thrust'],[.53,85,2,37,61,'sword-slash'],[.81,87,2.4,41,86,'spin-slash'],[1.17,116,2.8,91,440,'heavy-cleave']])

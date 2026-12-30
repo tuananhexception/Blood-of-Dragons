@@ -1,3 +1,4 @@
+const weaponLengths={claymore:46,waraxe:35,halberd:56,katana:37,naginata:57,sai:26,jian:43,saber:41,mace:42,twinblade:29,lance:44,pike:21}
 // Local tangent, grip axis, spine. One transform per draw instance, including non-uniform limb length.
 const unitAxes=[[1,0,0],[0,1,0],[0,0,1]]
 const plus3=(a,b,k=1)=>[a[0]+k*b[0],a[1]+k*b[1],a[2]+k*b[2]]
@@ -24,17 +25,17 @@ function setupJoints(){
  }
  gl.bindVertexArray(null)
 }
-function resetParts(){for(let g of groups)for(let b of g.values())b.len=0}
+function resetParts(){auraQueue.length=0;for(let g of groups)for(let b of g.values())b.len=0}
 function part(n,pos,m=unitAxes,size=1,pivot=4,hue=0,light=1,alpha=1,stretch=1,pass=0){
  const q=project(...pos)
  if(q.depth<8||q.depth>1060||q.x< -q.k*74||q.x>1632+q.k*74||q.y< -q.k*80||q.y>918+q.k*74||alpha<.008)return
  const tier=pass===2?0:q.depth>470?2:lightMode||q.depth>259?1:0
  const [start,count,cell]=stacks[n][tier],bins=groups[pass]
  let b=bins.get(start)
- if(!b){b={data:new Float32Array(16*16),len:0,count,start};bins.set(start,b)}
+ if(!b){b={data:new Float32Array(16*16),len:0,count,start,hair:/^(lan|son)_/.test(n)};bins.set(start,b)}
  let k=b.len
  if(k+16>b.data.length){let bigger=new Float32Array(b.data.length*2);bigger.set(b.data);b.data=bigger}
- const r=size*.5,buf=b.data
+ const r=size*stacks[n][0][2],buf=b.data
  for(let j=0;j<3;j++){
   let a=r*(j===1?stretch:1),v=m[j]
   buf[k++]=v[0]*a;buf[k++]=v[1]*a;buf[k++]=v[2]*a;buf[k++]=pos[j]-m[2][j]*pivot*size
@@ -50,7 +51,9 @@ function flushParts(){
   for(let b of groups[i].values()){
    if(!b.len)continue
    gl.bufferData(gl.ARRAY_BUFFER,b.data.subarray(0,b.len),gl.STREAM_DRAW)
+   if(b.hair)gl.uniform1f(stackProgram.hairFlow,1)
    gl.drawArraysInstanced(gl.POINTS,b.start,b.count,b.len/16)
+   if(b.hair)gl.uniform1f(stackProgram.hairFlow,0)
   }
  }
  gl.depthMask(true);gl.disable(gl.BLEND)
@@ -66,7 +69,7 @@ function bimanual(a,b,id,r){
  const n=a.act,t=a.t
  if(!n||a.hurt>0||a.fall!==undefined||a.guard||n==='dash'||n==='jump')return null
  const [dur,hit]=moves[n],u=t/hit
- let k=wristKeys[n]||forms[n]?.poses
+ let k=cutPoses[n]||wristKeys[n]||forms[n]?.poses
  if(!k){
   if(n==='cut'||n==='cross'||n==='slice'||n==='back'||n==='rush'||n==='cleaver'||n==='reverse'){
    const rev=n==='cross'||n==='back'||n==='reverse'
@@ -88,7 +91,7 @@ function bimanual(a,b,id,r){
  while(j<k.length-2&&t>k[j+1][0])j++
  let [s,l]=k[j],[end,h]=k[j+1],v=clamp((t-s)/(end-s),0,1)
  function sample(p){
-  let variant=variations[id]?.[p]||(['idle','low','hurt','guard'].includes(p)?arms[id].id+p:p)
+  let variant=cuts[n]?p:variations[id]?.[p]||(['idle','low','hurt','guard'].includes(p)?arms[id].id+p:p)
   return rigs['hero_'+variant]||rigs['hero_'+p]||r
  }
  const from=sample(l),to=sample(h)
@@ -99,14 +102,20 @@ function bimanual(a,b,id,r){
 function sockets(a,b){
  let {name,p,d,sz,z,roll}=b
  const grunt=a.r==='foe'||a.r==='bow',boss=a.r==='lord'
- const id=boss?(a.act==='volleyBoss'?2:zones[region].weapon):a===hero?(a.act?a.weapon??selected:selected):a.weapon??0
+ const id=boss?zones[region].weapon:a===hero?(a.act?a.weapon??selected:selected):a.weapon??0
  let r=rigs[name+'_'+p]
  if(!r)throw Error('Missing joint '+name+'_'+p)
  let w=(!grunt&&bimanual(a,b,id,r))||r
  const body=handle(PI/2-d,roll)
  const at=v=>plus3([a.x,a.y,z+18*sz],local3(body,[v[0],v[1],v[2]-18]),sz)
- if(game==='choose'&&name==='lady')body[0]=mult3(body[0],-1)
- let weapons=grunt?[a.r==='bow'?'longbow':'pike']:[[boss||a===hero&&(a.act?a.curved:bag.curved)?'saber':'jian'],['mace'],['crossbow','crossbow'],['lance'],['twinblade','twinblade']][id]
+
+ let weapons=grunt?[a.r==='bow'?(a.kind==='repeater'?'crossbow':'longbow'):a.kind==='mauler'?'mace':a.kind==='runner'||a.kind==='assassin'?'twinblade':'pike']:[[boss||(a.act?a.curved:bag.curved)?'saber':'jian'],['mace'],['crossbow','crossbow'],['lance'],['twinblade','twinblade'],[]][id]
+ const model=!boss&&!grunt&&game!=='choose'?(a.displayItem??equipped())?.model:null
+ if(model)weapons=id===4?[model,model]:[model]
+ if(a.act==='school8')weapons=[]
+ const longGrip=model==='claymore'||model==='katana'
+ const paired=!grunt&&a.act!=='school8'&&(id===3||id===1||longGrip||id===0&&['heavy','dive'].includes(a.act))
+ const handGap=sz*(id===3?10:id===1?7:longGrip?6:4.55)
  let hold=[],sweep=[]
  for(let i=0;i<2;i++){
   let [sh,h]=w.hands[i],wp=weapons[i],az=w.turn,el=w.tilt,twist=.19
@@ -149,51 +158,128 @@ function sockets(a,b){
     twist+=sin(phase*15)*.68
    }
   }else if(id===3){
-   if(!a.act||a.guard){h=[-5,9,15];az=-1.12;el=.24}
+   if(!a.act||a.guard){h=[-4.8,10,21];az=-1.22;el=.48}
    if(!i&&a.act==='sweep'&&a.t<1.42){twist+=a.t*8;az=-1.43+.24*cos(a.t*12);el=.1+.45*sin(11*a.t)}
   }else if(id===1&&!a.act){
-   h=[-7,8,15];az=-.94;el=.68
+   h=[-3,10,21];az=-.84;el=.88
   }else if(id===0){
    twist=a.act?.24+.8*cos(az):.29
-   if(!a.act&&!a.guard){az=-1.04;el=.61+.055*sin(clock*3+a.bias);h[2]+=1}
+   if(!a.act&&!a.guard){let breath=.045*sin(now*3+a.bias)
+    az=longGrip?-.48:-.64;el=(longGrip?.89:.39)+breath
+    h=longGrip?[-2.4,11,21]:i?[10,3,15]:[-9,8,16]}
    if(a.act==='wheel'||a.act==='counter'){az=-1.39;el=.15+.21*sin(a.t*15)}
   }
+  if(!grunt&&id===5){
+   let sign=i?1:-1, hit=moves[a.act]?.[1]||1
+   let lead=a.act==='hook'?1:0,raise=0,thrust=0
+   if(a.act==='fists'){
+    let points=[.19,.39,.62,.94]
+    hit=points.reduce((v,t)=>abs(t-a.t)<abs(v-a.t)?t:v)
+    lead=hit===.39?1:0
+   }
+   if(a.act&&!['jump','dash'].includes(a.act)){
+    let k=(a.t-hit)/(a.t<hit?.094:.16)
+    thrust=max(0,1-k*k)
+    if(a.act==='crusher'||hit===.94)raise=thrust*6
+   }
+   let reach=i===lead||a.act==='palm'||hit===.94?thrust:0
+   h=[sign*(6-reach*3),sh[1]+6+reach*10,sh[2]+(a.guard?4:0)-2*reach+raise]
+   if(!a.act&&!a.guard){h=[sign*10.4,sh[1]+2.5+sign*4.4*sin((a.step||0)*PI/2),sh[2]-10]}
+   az=sign*.24;el=a.guard?.94:.3
+  }
   if(!grunt&&id===1&&el>1.31)h[0]-=5*clamp((el-1.31)*3,0,1)
-  if(game==='choose'&&!i){az=-1.24;el=(id===1?.57:.63)+sin(now*1.6)*.061;h[1]=7}
+  if(game==='choose'){
+   const t=now*2.4+a.bias,sign=i?1:-1
+   h=[sign*(10.5+.53*cos(t)),3+sin(t*.66),14+sin(t)*.77]
+   if(i===+(name==='lady'))h=[sign*(8.1+.36*cos(t)),6.9,17.8+.66*sin(t)]
+  }
+  if(cuts[a.act]&&id===1){
+   const sign=a.act==='axeRise'?-1:1
+   az+=sign*1.32*sin(PI*(a.t/moves[a.act][1]-1))
+  }
+  if(cuts[a.act]&&id===4){
+   const lead=a.act==='saiRight'?1:a.act==='saiBarrage'?a.fired%2:0
+   const pulse=cuts[a.act].times.reduce((v,t)=>max(v,1-abs(t-a.t)/.091),0)
+   const f=i===lead||a.act==='saiLock'?pulse:0
+   h=[(i?1:-1)*(9-4*f),6+13*f,17+3*f];az*=1-f
+  }
+  if(a.act==='school7'&&!i||a.act==='school8'){
+   const reach=clamp(1-abs(a.t-.54)/.22,0,1)
+   h=mix3(h,[i?4:-3,19,i?20:24],reach)
+  }
   let basis=handle(az,el,twist).map(v=>local3(body,v))
   let hand=at(h)
-  if(!grunt&&i===1&&(id===3||id===1&&a.act&&a.act!=='dash'||id===0&&['heavy','dive'].includes(a.act))){
-   // Slide the second palm on the shaft itself, even through a flip.
-   let first=hold[0];basis=first.basis
-   hand=plus3(first.hand,basis[1],sz*(id===3?-8:id===1?-6:-4.55))
+  let shoulder=at(sh)
+  if(paired&&i===1){
+   basis=hold[0].basis
+   hand=plus3(hold[0].hand,basis[1],-handGap)
+  }else if(!grunt){
+   // Project a single grip onto both arms' reach limits. Translate the whole shaft,
+   // so a short reach never pulls one hand off the handle or separates the trail.
+   const anchors=[shoulder]
+   if(paired)anchors.push(plus3(at(w.hands[1][0]),basis[1],handGap))
+   for(let pass=0;pass<(paired?3:1);pass++)for(const anchor of anchors){
+    let span=plus3(hand,anchor,-1),length=hypot(...span)
+    if(length>15.8*sz)hand=plus3(anchor,span,15.8*sz/length)
+   }
   }
-  hold.push({sh:at(sh),hand,basis,wp})
+  hold.push({sh:shoulder,hand,basis,wp})
   if(wp&&!['longbow','crossbow'].includes(wp)){
-   const len=({jian:43,saber:41,mace:42,twinblade:29,lance:44,pike:21})[wp]
+   const len=weaponLengths[wp]
    for(let sign of wp==='lance'?[1,-1]:[1]){
     let tip=plus3(hand,basis[1],len*sz*sign)
-    if(wp==='twinblade'||wp==='saber')tip=plus3(tip,basis[2],3.6*sz)
+    if(['twinblade','saber','katana','naginata'].includes(wp))tip=plus3(tip,basis[2],3.6*sz)
     sweep.push({hand,tip,hot:boss||id===4||id===1||grunt})
    }
   }
  }
- return {body,hold,sweep,grunt}
+ return {body,hold,sweep,grunt,at,r}
 }
 function assemble(a,b){
  const {name,p,d,z,sz,roll,hue,light}=b
  stack(name+'_'+p,a.x,a.y,z,sz,d,roll,hue,light,true)
- let {body,hold,grunt}=sockets(a,b)
- const sleeve=grunt?'soldierSleeve':name==='lady'?'jadeSleeve':name==='lord'?'lordSleeve':'sleeve'
+ let {body,hold,grunt,at,r}=sockets(a,b)
+ let lord=a.r==='lord'
+ const wornTier=slot=>game==='choose'?0:lord?3*(1+region%3):a.displaySet??gearKey(slot)
+ if(r.head){
+  const preview=game==='choose',t=now+(name==='lady'?1.37:0)
+  const relaxed=!a.act&&!a.walking&&!a.guard,blink=game!=='shop'&&t%3.7<.126
+  const highlighted=preview&&pointer.y>158&&pointer.y<830&&pointer.x>138&&pointer.x<1494&&(pointer.x>816)===(name==='lady')
+  const mood=a.hurt>0||a.fall!==undefined?'pain':a.act&&a.act!=='jump'?'fight':blink?'blink':relaxed&&(preview?highlighted||sin(t*1.2)>-.3:levelTime>0)?'smile':'calm'
+  const turnHead=relaxed?(preview?.23:.135)*sin(t*1.62):0,nod=relaxed?(preview?.075:.047)*cos(t*2.4):.036
+  const neck=handle(turnHead,nod).map(v=>local3(body,v))
+  if(lord)part('demon'+region,at(r.head),neck,sz,8,0,light*1.14)
+  else part((name==='lady'?'lan_':'son_')+mood,at(r.head),neck,sz,19,hue,light)
+  if(!lord&&wornTier(1))part('crown'+wornTier(1),at(r.head),neck,sz,8,hue,light)
+  if(wornTier(2))part('chest'+wornTier(2),at(r.body),body,sz,10,hue,light)
+  if(wornTier(3)){
+   part('skirt'+wornTier(3),at([0,0,r.hip]),body,sz,8,hue,light)
+   for(let [k,f] of r.legs){
+    let v=plus3(at(f),at(k),-1)
+    part('shin'+wornTier(3),at(mix3(k,f,.48)),along3(v),sz,5,hue,light,1,max(.55,hypot(...v)/(9*sz)))
+   }
+  }
+ }
+ if(a.fall===undefined&&(lord||a===hero&&forms[a.act]&&!forms[a.act].school))weaponGlow(a,hold,sz,lord)
+ if(a.r==='hero'&&!a.displayItem&&game!=='choose'&&a.fall===undefined&&activeCharm())enchantWeapon(hold,sz,activeCharm())
+ if(a.frost>clock)for(let j=0;j<4;j++)part('crystal',at([9*cos(j*1.57),9*sin(j*1.57),5]),handle(j,0),.48,10,0,1.3)
+ const sleeve=grunt?'soldierSleeve':name==='lady'?'jadeSleeve':lord?'lordSleeve':'sleeve'
  for(let [i,{sh,hand,basis,wp}] of hold.entries()){
   let sign=i?1:-1
-  let elbow=plus3(mix3(sh,hand,.48),local3(body,[sign*3.4,-1.6,-3.15]),sz)
+  // Solve the elbow in the shoulder/wrist plane, bending outwards and slightly back.
+  let along=normal3(plus3(hand,sh,-1)),pole=local3(body,[sign*.9,-.91,-1])
+  let normal=normal3(cross3(along,cross3(pole,along)))
+  let reach=hypot(...plus3(hand,sh,-1))/sz
+  let elbow=plus3(mix3(sh,hand,.48),normal,sz*Math.sqrt(max(.4,49-reach*reach*.25)))
   const segment=(n,from,to)=>{
    let dist=plus3(to,from,-1)
    part(n,mix3(from,to,.5),along3(dist),sz,4,hue,light,1,hypot(...dist)/(8*sz))
   }
-  segment(sleeve,sh,elbow);segment(grunt?'cuff':'bracer',elbow,hand)
+  segment(sleeve,sh,elbow);segment(grunt?'cuff':wornTier(2)?'guard'+wornTier(2):'wrist',elbow,hand)
   part('fist',hand,basis,sz,4,0,light)
-  if(wp)part(wp,hand,basis,sz*(game==='choose'?.88:1),12,hue,light*(1.03+.07*abs(basis[0][0]*cam.cs+basis[0][1]*cam.sn)))
+  if(grunt&&a.kind==='shield'&&i===1)part('shield',plus3(hand,body[1],3),body,sz,12,hue,light)
+  if(grunt&&a.kind==='assassin'&&i===1)part('twinblade',hand,basis,sz,12,hue,light)
+  if(wp)part(lord?'relic'+region:wp,hand,basis,sz*(game==='choose'?.88:1),12,hue,light*(1.03+.07*abs(basis[0][0]*cam.cs+basis[0][1]*cam.sn)))
  }
 }
 // Each bow has its own release socket, also in the inverted one-hand stance.

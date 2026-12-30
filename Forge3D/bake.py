@@ -12,11 +12,11 @@ def render(src,yaw,pitch=0,R=1):
  x0=np.rint(u).astype(int);y0=np.rint(v*.75-z).astype(int)
  d=v+z*.75
  # Depth resolve oversampled footprints in a shared buffer. Paint only the nearest voxel.
- w=320;O=w//2
+ w=max(320,2*int(max(abs(u).max()+z.max()*.49,abs(v).max()*.75+z.max())+5));O=w//2
  out=np.zeros((w,w,4),np.uint8)
- order=np.argsort(d) if pitch or R==2 else slice(None)
+ order=np.argsort(d) if pitch or R>=2 else slice(None)
  out[y0[order]+O,x0[order]+O]=P[order]
- if R==2:
+ if R>=2:
   # Outline foreground contours where the depth drops at armour/face/weapon seams.
   depth=np.full((w,w),-500.,np.float32)
   depth[y0[order]+O,x0[order]+O]=d[order]
@@ -35,7 +35,7 @@ def render(src,yaw,pitch=0,R=1):
  shadow=Image.fromarray(sh).filter(ImageFilter.MaxFilter(3))
  return result,shadow
 def load(n,s):
- w,d,h=s
+ w,d,h=s[:3]
  im=Image.open('strips/'+n+'.png')
  assert im.size==(w*h,d)
  vol=np.asarray(im).reshape(d,h,w,4).transpose(1,0,2,3)
@@ -56,15 +56,15 @@ def bake(file):
    pitches={'hero_tuck':range(15),'hero_roll':[0,1,2,3,4,5,13,14,15],'hero_split':range(5,15),'hero_plant':range(8,11),'hero_unfold':[0,13,14,15]}
    pitches['hero_dualtuck']=range(16)
    for pitch in pitches.get(name,[0]):
-    im,shadow=render(src,i*m.pi/8 if file=='units' or name.startswith('pony') else i*m.pi/2,pitch*m.pi/8,2 if name.startswith(('hero_','lord_','pony')) else 1)
+    im,shadow=render(src,i*m.pi/8 if file=='units' or name.startswith('pony') else i*m.pi/2,pitch*m.pi/8,shape[3])
     if i==(12 if name.startswith('hero_') else 0) or (name in ['hero_idle','foe_idle','lord_idle'] and i%2==0):
      t=Image.new('RGB',(228,206),'#867681')
-     for pic in [shadow,im]:t.paste(pic,(-46,-33),pic)
+     for pic in [shadow,im]:t.paste(pic,(114-pic.width//2,127-pic.height//2),pic)
      tests.append(t)
     key=f'{name}:{i}:{pitch}'
     for p,k in [(im,key),(shadow,key+'s')]:
      l,t,r,b=p.getbbox()
-     frames.append((p.crop((l,t,r,b)),k,l-160,t-160))
+     frames.append((p.crop((l,t,r,b)),k,l-p.width//2,t-p.height//2))
  W=8128 if file=='units' else 3072
  height=int(sum((f.width+1)*(f.height+1) for f,*_ in frames)*1.12/W)+320
  atlas=Image.new('RGBA',(W,height))

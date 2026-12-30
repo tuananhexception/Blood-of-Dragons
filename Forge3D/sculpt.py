@@ -8,11 +8,11 @@ Path('strips').mkdir(exist_ok=True)
 spec={}
 rigs={}
 def C(c):return tuple(bytes.fromhex(c))
-# Art coordinates in half-resolution world units. Officers have twice the voxel density.
-def new(w,d,h,scale=1):
+# Author in world units. Each strip records its own samples per unit.
+def new(w,d,h,scale=2):
  global v,X,Y,R
- R=scale;X=w//2*R;Y=d//2*R
- v=VoxelVolume(2*X+1,2*Y+1,h*R)
+ R=scale;X=round(w//2*R);Y=round(d//2*R)
+ v=VoxelVolume(2*X+1,2*Y+1,round(h*R))
 def box(x,y,z,w,d,h,c):
  x,y,z=round(x*R)+X,round(y*R)+Y,round(z*R)
  w,d,h=[max(1,round(k*R)) for k in (w,d,h)]
@@ -23,40 +23,95 @@ def line(a,b,r,c):
   if r*R<1:v.set(t[0]*R+X,t[1]*R+Y,t[2]*R,C(c))
   else:ball(*t,r,r,r,c)
 def save(name):
- # Only shade the occupied bounds, leaving a one-voxel border.
- z,y,x=v.occ.nonzero()
- k=tuple(slice(max(0,q.min()-1),q.max()+2) for q in (z,y,x))
- patch=VoxelVolume(1,1,1)
- for attr in ('occ','rgb','emi','mat'):setattr(patch,attr,getattr(v,attr)[k])
- patch.H,patch.L,patch.W=patch.occ.shape
- patch.shade_surface(1.12,.75,.89)
+ # Keep unlit albedo here. The packer shades exposed samples at native density.
  ar=v.to_rgba_volume()
  h,d,w,_=ar.shape
  Image.fromarray(ar.transpose(1,0,2,3).reshape(d,w*h,4)).save('strips/'+name+'.png',compress_level=2)
- spec[name]=[w,d,h]
+ spec[name]=[w,d,h,R]
 ink='201934'; dark='351932';gold='f7a12d';lit='ffe799';red='db2b29';maroon='861936';skin='eea065';steel='92c6da'
 female=False
 def unit(role,name,stride=0,lift=0,lean=0,bend=0,turn=0,tilt=25,arm=0,jump=False,weapon='dao',grip=None,boot=None,drop=0,off=None):
  key=('lady' if female else role)+'_'+name
  rigs[key]={'hands':[],'turn':turn,'tilt':m.radians(tilt),'weapon':weapon}
  archer=role=='bow';grunt=role in ('foe','bow');boss=role=='lord'
- new(*( (75,75,49,1) if grunt else (125,125,68,2) ))
+ new(*( (35,45,39,2) if grunt else (39,61,54,4) ))
  cloth='198080' if archer else '413884' if boss else '244a7e' if grunt else red
  shade='211942' if boss else '17264c' if grunt else maroon
  metal='8799b6' if grunt else gold
  if female:cloth='118588';shade='1b3454';metal='ffcd68'
- hip=(8 if grunt else 11)-bend
+ legs=[]
+ hip=(11 if grunt else 16)-bend
  for i in [-1,1]:
-  x=i*(3 if grunt else 4);y=i*(stride+1)
+  x=i*(3.6 if grunt else 5);y=i*(stride*1.2+1)
   foot=(x,y,2+max(0,lift*i)+(3 if jump else 0))
-  knee=(x,y*.6+2+(3 if jump else 0),hip-3)
+  knee=(x,y*.55+2+(3 if jump else 0)+.45*bend,(hip+foot[2])*.5)
   if boot and i==-1:
    y=boot[0];foot=(x,y,boot[1]);knee=(x,y*.5,(hip+foot[2])*.5+1)
   if name=='plant' and i==1:
    y=14;foot=(x,y,7);knee=(x,6,3)
-  line((x*.6,0,hip),knee,2.5,shade);line(knee,foot,2,ink)
-  box(x,y+1,foot[2]-2,4,6,3,ink);box(x,y,foot[2]+1,4,4,1,metal)
+  legs.append([knee,foot])
+  # Deliberately leave negative space below the split tunic. The same two
+  # joint coordinates are exported for the articulated overlaid shin plates.
+  thigh=(x*.66,0,hip)
+  line(thigh,knee,2.32 if not grunt else 2.04,shade)
+  line(knee,foot,1.87,skin if role=='hero' else '304164')
+  ball(*knee,2.28,2.14,2.42,shade)
+  for f in [.17,.32,.47]:
+   q=tuple(np.array(foot)*(1-f)+np.array(knee)*f)
+   ball(*q,2.04,2.08,.85,'f4c38e' if f==.32 else '713a35' if role=='hero' else metal)
+  box(x,y+1,foot[2]-2,4.6,7,1.1,ink)
+  box(x,y+1,foot[2]-1,4.55,6.45,2.25,'45304b' if role=='hero' else ink)
+  box(x,y+3.22,foot[2],4.55,1.8,1.42,'995940' if role=='hero' else metal)
+  box(x,y,foot[2]+1,4.38,4.64,1,shade)
  z=hip+(6 if grunt else 9)-drop
+ if role=='hero':
+  # The base costume has no armour. Record sockets before authoring the head.
+  hy=lean+1+drop*.7;hz=z+7-drop*.45
+  rigs[key].update(head=[0,hy,hz],body=[0,lean,z],hip=hip,legs=legs)
+  c='0c9494' if female else 'ab2b24';hi='4fdcc3' if female else 'ef5831'
+  hair='201a38' if female else '21192a';gloss='433659' if female else '47303b'
+  face='ffc590' if female else 'e89761'
+  line((0,0,hip),(0,lean,z),4.35,c)
+  ball(0,lean,z-2,5.45 if female else 6.6,4.55,4,c)
+  ball(0,0,hip-1,6.1,4.6,4,shade)
+  for j in range(5):
+   box(0,-.4,hip-j,11+j*(.92 if female else .34),9+j*.29,1.3,hi if j==4 else c)
+  box(0,0,hip,12,10,1.9,shade);box(0,5,hip,3,1.3,1.7,'efba70')
+  for i in [-1,1]:
+   line((i*4,lean+3,z),(0,lean*.5+4.3,hip+2),.75,hi)
+   q=(i*(7.1 if female else 7.85),lean,z-1)
+   ball(*q,2.75 if female else 3.25,3.2,3.2,c if female else face)
+   hand=(q[0]+round(4*m.sin(turn)),lean+6+arm,z-3+round(arm*.65)) if i<0 else (q[0],lean+3-stride*.45,z-5)
+   target=grip if i<0 else off
+   if target:hand=(*target[:2],target[2]+(1 if name=='plant' else 4))
+   else:hand=(hand[0]+i,hand[1]+1.3,hand[2]-2)
+   rigs[key]['hands'].append([q,hand])
+  line((0,lean,z),(0,hy,hz-2),2.9,face)
+  # Brocade edging, a jade clasp and individual hair ornaments.
+  trim='ffda75' if female else 'ffb956'
+  for side in (-1,1):
+   line((side*5.4,lean+2.9,z+.33),(side*.56,4.78,hip+2),.37,trim)
+   for j in range(3):
+    ball(side*(2.3+j*1.32),5,hip+.76,.36,.4,.42,trim)
+    ball(side*(2.1+j*.95),5,hip-3,.5,.38,.67,hi)
+   if female:
+    for j in range(10):
+     x=side*(4.8+j*.34);y=-2-j*.38
+     box(x,y,hip-j,4.8,4,1.38,shade if j==8 else trim if j==9 else c)
+     ball(x+side*2.13,y+1.65,hip-j,.45,.56,.69,hi)
+    line((side*6,lean,z+1),(side*2,lean+4,z-3),.52,'aaffde')
+   else:
+    for j in range(3):
+     ball(side*8,lean,z+1-j,3.66,3.6,.86,trim if j==1 else shade)
+     ball(side*9,lean+3.22,z+1-j,.4,.39,.42,lit)
+   line((side*4,-4.96,hip),(side*6,-6.1,hip-5),.54,trim)
+   ball(0,side*5.14,hip+.72,1.82,.73,1.44,trim)
+   ball(0,side*5.73,hip+.72,1,.48,.94,'165772')
+   ball(0,side*6,hip+.84,.51,.4,.55,'71ffec')
+  for j in range(3):
+   line((-1,lean+4.9,z-j*1.55),(1,lean+4.9,z-j*1.55),.31,trim)
+  save(key)
+  return
  ball(0,0,hip,6,4,4,cloth)
  line((0,0,hip),(0,lean,z),4,cloth)
  for j in range(3):
@@ -189,6 +244,16 @@ def unit(role,name,stride=0,lift=0,lean=0,bend=0,turn=0,tilt=25,arm=0,jump=False
   if grip and i==-1:hand=grip
   if off and i==1:hand=off
   rigs[key]['hands'].append([q,hand])
+ for side in (-1,1):
+  for j in range(3):ball(side*(5 if grunt else 8)+j-1,lean+4,z+.68,.42,.46,.42,lit)
+  if grunt:
+   line((side*1,hy+6.5,hz+.1),(side*4,hy+6.35,hz+.88),.5,ink)
+   for j in range(5):
+    a=j*.62*side
+    line((8.8*m.sin(a),hy+8.8*m.cos(a),hz+2),(1.2*m.sin(a),hy+1.2*m.cos(a),hz+8.3),.39,'f8cf74')
+  else:
+   for j in range(4):line((side*2,5.42,hip+2.61+j*1.44),(side*5,5,hip+3.5+j*1.44),.37,lit)
+   line((side*1,hy+8.2,hz-3),(side*4.5,hy+8,hz-4.2),.35,gold)
  save(key)
 for female in [False,True]:
  for role in (['hero'] if female else ['hero','foe','lord','bow']):
@@ -204,6 +269,9 @@ for female in [False,True]:
    if role in ('foe','bow') and n not in ('wind','hit','hurt'):continue
    unit(role,n,*param)
  
+ for k in range(16):
+  phase=m.tau*k/16
+  unit('hero','run'+str(k),4.9*m.cos(phase),3.7*m.sin(phase),lean=3+.32*m.sin(phase*2),bend=.48+.46*m.cos(phase*2),turn=-.92)
  # Lean, counterbalancing free arm and back foot are authored in character space.
  unit('hero','coil',6,0,-4,4,-2.6,14,grip=(-12,-6,12),off=(6,9,14))
  unit('hero','skim',8,0,9,5,-2.91,4,grip=(-9,1,6),boot=(-13,6),drop=5,off=(6,16,7))

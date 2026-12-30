@@ -1,7 +1,7 @@
 let previous=0,acc=0,ready=false,stick={id:null,x:0,y:0},touches=new Map(),zoomGap=0
 function resetControls(){
  keys={};pending={};touches.clear();stick={id:null,x:0,y:0};zoomGap=0
- waypoint=moveGoal=targetMob=null
+ marchPath=[];waypoint=moveGoal=targetMob=null
 }
 function pause(){
  resetControls()
@@ -10,8 +10,7 @@ function pause(){
 }
 function resume(){
  if(game==='pause')pause()
- else if(game==='loss')deploy()
- else if(game==='win')home()
+ else if(game==='loss')retryGate()
 }
 function trainingToggle(){
  if(game!=='go')return
@@ -20,7 +19,7 @@ function trainingToggle(){
 }
 function paint(){drawScene();HUD()}
 function step(elapsed){
- if(game==='choose'){now+=elapsed;return}
+ if(game==='title'||game==='choose'){now+=elapsed;return}
  if(game!=='go')return
  if(!studio?.still)now+=elapsed*(studio&&slow?.44:1)
  lookTimer-=elapsed
@@ -43,9 +42,10 @@ function step(elapsed){
  }
 }
 function run(t){
+ updateMusic()
  let delta=clamp((t-previous)/1000,0,.1);previous=t
- if(lightMode&&delta<.030&&(game==='go'||game==='choose')){previous=t-delta*1000;requestAnimationFrame(run);return}
- if(game==='go'||game==='choose'){lastMenu='';step(delta);paint()}
+ if(lightMode&&delta<.030&&(game==='go'||game==='choose'||game==='title')){previous=t-delta*1000;requestAnimationFrame(run);return}
+ if(game==='go'||game==='choose'||game==='title'){lastMenu='';step(delta);paint()}
  else if(menuDirty())paint()
  requestAnimationFrame(run)
 }
@@ -60,18 +60,60 @@ onkeydown=e=>{
  if(k==='KeyM'){muted=!muted;wake();return}
  let num=/^Digit[1-5]$|^Numpad[1-5]$/.test(k)?Number(k.at(-1))-1:-1
  if(studio&&game==='go'){demoKey(k,num);return}
+ if(game==='guide'){if(k==='Escape'||k==='Enter')game='title';return}
+ if(game==='title'){
+  if(k==='Enter'||k==='Space')startJourney()
+  if(k==='KeyC')selectGeneral()
+  return
+ }
+ if(['journal','travel','townMenu'].includes(game)){
+  if(k==='Escape'||k==='KeyF'||k==='KeyV'||k==='KeyT')closeMenu()
+  else if(game==='journal'&&k==='Enter')journalAction()
+  else if(game==='travel'){
+   const target=destinations()
+   if(k==='ArrowLeft')portalPage=max(0,portalPage-1)
+   if(k==='ArrowRight'&&target.length>10*(portalPage+1))portalPage++
+   if(/^Digit[0-9]$/.test(k))teleport(target[portalPage*10+(Number(k.at(-1))+9)%10])
+  }
+  return
+ }
  if(game==='choose'){
+  if(k==='Escape'){gender=bag.gender;game='title';return}
+  if(k==='ArrowRight'||k==='ArrowLeft')gender=1-gender
   if(num===0||num===1||k==='Enter')chooseGeneral(num<0?gender:num)
+  return
+ }
+ if(game==='march'||game==='shop'&&shop===6){
+  if(k==='Escape')pupil?closeMenu():cancelMarch()
+  else if(k==='Enter')lessonAction()
+  else if(k==='ArrowDown'||k==='ArrowUp')focusSkill=(focusSkill+(k==='ArrowUp'?school.length-1:1))%school.length
+  else if(/^Digit[1-9]$/.test(k))focusSkill=Number(k.at(-1))-1
   return
  }
  if(game==='atlas'){
   if(k==='Escape'||k==='Tab')atlas()
   if(k==='Enter')travelTo(destination)
-  if(k==='ArrowRight'||k==='ArrowLeft')destination=(destination+(k==='ArrowLeft'?9:1))%10
+  if(k==='ArrowRight'||k==='ArrowLeft')destination=(destination+(k==='ArrowLeft'?29:1))%30
   return
  }
  if(game==='shop'){
   let count=actions().length
+  if(shop===5){
+   if(k==='KeyB'||k==='Escape')closeMenu()
+   if(k==='Enter')dress(choice)
+   const culture=items[choice].culture||0,ids=inventoryPages[culture]
+   const dir=({ArrowLeft:-1,ArrowRight:1,ArrowUp:-5,ArrowDown:5})[k]
+   if(k==='KeyQ'||k==='KeyE')chooseCollection(culture+(k==='KeyQ'?-1:1))
+   else if(num>=0)choice=ids[num]
+   else if(dir){choice=ids[(ids.indexOf(choice)+dir+ids.length)%ids.length];menuMsg=''}
+   return
+  }
+  if(k==='ArrowLeft'||k==='ArrowRight'||k==='KeyQ'||k==='KeyE'){
+   const dir=k==='ArrowLeft'||k==='KeyQ'?-1:1
+   if(shop===1||shop===2)chooseCollection(collection+dir)
+   if(shop===3)chooseCoat(bag.coat+dir)
+  }
+  if(shop===1&&collection===3&&(k==='BracketLeft'||k==='BracketRight'))pickForgeWeapon(k==='BracketLeft'?-1:1)
   if(num>=0)buy(num)
   if(k==='KeyF'||k==='Escape'||k==='KeyB')closeMenu()
   if(k==='Enter')buy(choice)
@@ -81,11 +123,15 @@ onkeydown=e=>{
  if(k==='Tab'){atlas();return}
  if(k==='KeyP'||k==='Escape'){pause();return}
  if(k==='Enter'&&game!=='go'){resume();return}
- if(k==='KeyV'&&!town&&!practice&&game!=='go'){home();return}
+ if(k==='KeyV'&&!town&&!practice&&game!=='go'){withdraw();return}
  if(game!=='go')return
+ if(k==='KeyV'&&!practice)return journeyPanel('journal')
+ if(k==='KeyT'&&!practice)return walkToShrine()
+ if(k==='KeyF'&&nearShrine())return journeyPanel('travel')
+ if(k==='KeyN'&&town&&!practice){goTo(mentor);return}
  if(k==='KeyC'){recenter();return}
- if(k==='KeyH'){trainingToggle();return}
- if(k==='KeyF'&&town&&!practice){openShop(closest()?.id);return}
+ if(k==='KeyH'){if(town||practice)trainingToggle();else note('VỀ THÀNH ĐỂ LUYỆN VÕ');return}
+ if(k==='KeyF'&&!practice){let q=town&&closest();if(q&&q.id!==4)openShop(q.id);else followGate();return}
  if(k==='KeyB'&&!practice){openShop(5);return}
  if(k==='KeyG'){ride();return}
  if(k==='KeyY'&&practice){demoToggle();return}
@@ -96,6 +142,7 @@ onkeydown=e=>{
  press(k)
 }
 onkeyup=e=>delete keys[e.code]
+window.addEventListener("pagehide",()=>{if(ready)persist()})
 onblur=()=>{if(game==='go')pause();else resetControls()}
 document.onvisibilitychange=()=>{if(document.hidden)onblur()}
 function point(e){
@@ -120,12 +167,15 @@ function tapGround(p){
   let q=project(a.x,a.y,a.r==='lord'?31:17),r=distance(p,q)
   if(q.depth>28&&r<best){chosen=a;best=r}
  }
- waypoint=moveGoal=null;targetMob=chosen
+ marchPath=[];waypoint=moveGoal=null;targetMob=chosen
  if(chosen)return
  let loc=unproject(p.x,p.y)
  if(!loc)return
  loc.x=clamp(loc.x,-bounds(),bounds());loc.y=clamp(loc.y,-bounds(),bounds())
- if(town&&!practice)goTo(loc);else moveGoal=loc
+ if(town&&!practice)goTo(loc)
+ else if(clearance(loc.x,loc.y)>=12){
+  marchPath=routeOnFoot(hero,loc);moveGoal=marchPath.shift()||null
+ }
 }
 board.oncontextmenu=e=>e.preventDefault()
 board.onwheel=e=>{e.preventDefault();if(game==='go')boom=clamp(boom+e.deltaY*.21,studio?108:150,330)}
@@ -168,14 +218,16 @@ async function boot(){
  await Promise.all(Object.keys(images).map(async k=>{
   let i=art[k]=new Image();i.src=images[k];await i.decode()
  }))
+ await document.fonts.load('700 26px Lora')
  await loadStacks()
- loadSave();selectGeneral();ready=true;paint()
+ await loadAuras()
+ loadSave();selectGeneral();game='title';ready=true;paint()
  document.querySelector('b').remove();requestAnimationFrame(run)
 }
 boot().catch(e=>{document.querySelector('b').textContent=e.message;console.error(e);throw e})
 let lastMenu=''
 function menuDirty(){
- let state=[game,choice,menuMsg,muted,lightMode,bag.gold,bag.bag,selected,destination,pointer.x,pointer.y].join('/')
+ let state=[game,shop,forgeItem,bag.sockets[forgeItem],gender,portalPage,bag.chapter,bag.accepted,bag.technique,focusSkill,planned,bag.learned.join(),spinDoll,collection,bag.coat,bag.worn.join(),bag.owned.join(),choice,menuMsg,muted,lightMode,bag.gold,bag.bag,selected,destination,pointer.x,pointer.y].join('/')
  if(lastMenu===state)return false
  lastMenu=state;return true
 }
